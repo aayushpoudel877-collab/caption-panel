@@ -371,7 +371,7 @@ for (const make of [premiere, afterEffects]) {
   const manifest = fs.readFileSync(path.join(__dirname, '../CSXS/manifest.xml'), 'utf8'), bar = fs.readFileSync(path.join(__dirname, '../common.js'), 'utf8'), pages = fs.readdirSync(path.join(__dirname, '..')).filter(f => f.endsWith('.html') && f !== 'panel.html'), shell = fs.readFileSync(path.join(__dirname, '../panel.html'), 'utf8'), names = s => /const TOOLS = ({[^}]+})/.exec(s)[1], list = s => Object.entries(new Function('return ' + names(s))()).sort();
   assert(manifest.includes('<MainPath>./panel.html</MainPath>')); assert.deepStrictEqual(list(shell), list(bar), 'both lists of tools are the same');
   pages.forEach(f => { const id = f === 'index.html' ? 'main' : f.slice(0, -5); assert(names(shell).includes(`${id}: '`), f); assert(new RegExp(`\\b${id}: '`).test(bar), id); [...fs.readFileSync(path.join(__dirname, '..', f), 'utf8').matchAll(/(?:src|href)="([^"#]+)"/g)].forEach(m => assert(fs.existsSync(path.join(__dirname, '..', m[1])), `${f}: ${m[1]}`)); });
-  assert.strictEqual(pages.length, 12);
+  assert.strictEqual(pages.length, 13);
   const blame = new Function('path', bar.match(/^function blame[\s\S]*?\n}/m)[0] + '; return blame;')(path); // which file is the reason
   assert.strictEqual(blame('[in#0 @ 01] Error opening input: No such file or directory\nError opening input file D:/no folder/a. b.mp4.\r\nError opening input files: No such file or directory'), '"a. b.mp4" was not found. It may have been moved, renamed or deleted.');
   assert.strictEqual(blame('[mov @ 01] moov atom not found\nC:/x/broken.mp4: Invalid data found when processing input\n'), '"broken.mp4" cannot be read. It may be damaged.'); assert.strictEqual(blame('one\ntwo\nthree\nfour\n'), 'two three four');

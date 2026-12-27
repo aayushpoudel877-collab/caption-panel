@@ -1,8 +1,8 @@
 # Caption Panel for Premiere Pro and After Effects
 
-One panel with twelve tabs, for both apps on Windows:
+One panel with thirteen tabs, for both apps on Windows:
 
-- **Reel Editor** turns a raw talking video and its transcript into a finished reel, in 26 styles and 9 mixes, all in the colours of your logo if you add one: big words and moving 3D animations behind you that follow what you say, cards, counters, icons, your pictures, zooms, music, sound effects and a last card with your contact details. One button makes it and places it on your timeline, in separate layers.
+- **Reel Editor** turns a raw talking video and its transcript into a finished reel, in 26 styles and 9 mixes, all in the colours of your logo if you add one: big words and moving 3D animations behind you that follow what you say, cards, counters, icons, your pictures, zooms, music, sound effects and a last card with your contact details. One button makes it and places it on your timeline, in separate layers. It can also study a finished video you like and edit yours in that style.
 - **Auto Edit** turns your clips or photos into a finished reel from 30 templates: it finds the best moments, cuts them to your song, and adds transitions, speed ramps, grade, sounds and captions.
 - **Captions** listens to your timeline and makes animated captions, word by word, in 44 styles. It understands Nepali, Hindi, English and about 95 other languages. You can paste your own script, change every colour or take the colours from your logo, add emoji, and put the words behind the person.
 - **Transitions** adds 156 transitions, each with a matching sound: camera moves, light, liquid, paper, 3D, wipes and blends.
@@ -10,6 +10,7 @@ One panel with twelve tabs, for both apps on Windows:
 - **Animated Graphics** adds 287 graphics you type your own words and numbers into: graphs that rise, fall or move up and down, counters, titles, paper cut letters, a highlighted page, maps, flags, posts, chats, arrows and pop-ups.
 - **Sounds and Photos** has 266 sounds, finds free sounds and photos online, makes a sound from your description, and places sounds on your edit by itself.
 - **3D Carousel** turns your photos and videos into moving 3D cards, in 53 layouts.
+- **Picture graphics** follows the moving parts of a short graphic you like and puts your own pictures and words in their place, as layers you can edit.
 - **Auto Cutout** cuts out a person, pet or product in one click and has 97 looks: new backgrounds, outlines, clones, words behind the person, contrast motion, crowd reveal, holograms and burns.
 - **Glass and Shapes** puts one of 56 looks on a shape you draw: liquid glass, frosted glass, neon borders, gold, magnifiers, blurs and picture frames.
 - **Colour Grade** checks every frame of a clip, corrects each shot, and adds one of 14 looks.
@@ -28,12 +29,13 @@ Everything runs on your computer. There is no account, no limit and no AI assist
 ![Animated Graphics](docs/graphics.png)
 ![Sounds and Photos](docs/library.png)
 ![3D Carousel](docs/carousel.png)
+![Picture graphics](docs/remake.png)
 ![Auto Cutout](docs/cutout.png)
 ![Glass and Shapes](docs/shapes.png)
 ![Colour Grade](docs/grade.png)
 ![Toolbox](docs/tools.png)
 
-> **Status:** every tab was tested against stand-ins for both apps. Most of what the panel does in After Effects was also repeated in the real After Effects 2025, by script, with version 1.2.0. New in 1.3.0 and tested only on the stand-ins: the single window with tabs, placing an edit in separate layers, the logo colours in the Reel Editor, and the mixes. In the real Premiere Pro, only the Reel Editor of version 1.1.0 has been used so far. Try it on a copy of a project first, and use Undo if something looks wrong.
+> **Status:** every tab was tested against stand-ins for both apps. Most of what the panel does in After Effects was also repeated in the real After Effects 2025, by script, with version 1.2.0. Tested only on the stand-ins: the single window with tabs, placing an edit in separate layers, the logo colours in the Reel Editor and the mixes (1.3.0), and the reference styles, words as text layers and Picture graphics (1.4.0). In the real Premiere Pro, only the Reel Editor of version 1.1.0 has been used so far. Try it on a copy of a project first, and use Undo if something looks wrong.
 
 ## Install
 
@@ -100,7 +102,7 @@ Every part is on its own layer, so you can move, hide or delete one without touc
 | Transitions | Flashes, light leaks and other covers between shots |
 | Animations | The see-through animations, one clip for each |
 | Graphics | Icons, counters, lists, cards, pictures and buttons |
-| Words | One clip for each phrase, named after its words |
+| Words | One clip for each phrase, named after its words. In After Effects most of them are real text layers |
 | Logo | The corner logo and the last card |
 | Voice, Music, Sounds | Each on its own audio layer, with one clip for every sound effect |
 
@@ -131,6 +133,20 @@ Press **Add your logo** under the preview and choose a picture of it (PNG, JPG, 
 - Red still means a warning, white flashes stay white, and coins stay gold.
 - Switch off **Use its colours** to go back to the style's own colours and keep the logo.
 - A new logo replaces colours you picked by hand. After that you can change them again.
+
+### Copy the style of a video you like
+
+1. Open the **Reference** tab of the Reel Editor and press **Add a reference video**.
+2. If it is a before and after video, choose the side with the finished edit under **Copy**, or set the seconds it runs from and to. Only the first 90 seconds you choose are studied.
+3. Press **Study it**. The panel measures every frame: cuts, zooms, flashes, colours, where the words are and how big, and how often something else fills the screen. This took about half a minute for a 12-second video here, and longer for longer ones.
+4. Read **What it found** and correct anything that is wrong. A new style called "Like ..." is now chosen, and it stays in your list of styles.
+5. Add your own video and transcript, then press **Make and place on timeline** as usual.
+
+It copies the way a video is edited, never its pictures, words or sound. It picks the closest font and effects the panel has, so a special effect becomes a similar one. Cards and icons come from the panel's nearest style. If a hit or whoosh is heard on the cuts, similar sounds are added from the panel's library. If the sounds can't be told apart from the voice and music, the panel chooses the usual ones.
+
+### Change the words in After Effects
+
+With **Words as text layers** on, the captions arrive as text layers with keyframes. Open the reel's composition, then the Words composition, and double-click a layer to change its words, font or colour. Big words behind you and full-screen cards stay clips, because they are drawn together with the picture. Switch the box off if you want every caption to look exactly like the preview. In Premiere Pro the captions are always clips: change the words in **Plan** and make the reel again.
 
 ### Mix several styles in one reel
 
@@ -388,6 +404,21 @@ Videos play inside their cards without sound, and start again if they are shorte
 
 The far cards pass behind the person and the near cards pass in front. The ring is made as wide as the person, sits under the chin so that the face stays clear, and follows the person if they move. **Zoom** makes the ring wider, and **Tilt** shows it more from above. Spirals pass in front of the face at times. **Two rings** needs a person you can see down to the knees, because its lower ring is around the legs. With the other layouts, the cards can only stay behind the person.
 
+## Make a graphic like one you saw, with your own picture
+
+This is the **Picture graphics** tab.
+
+1. Press **Choose reference graphic** and pick a short video of it, 1 to 15 seconds long. Set **From** and **to** if you only want a part.
+2. Press **Study this part**. The panel follows every part that moves and lists them.
+3. Press **Choose my pictures**.
+4. For each part choose one of your pictures, **Words**, **A plain shape** or **Leave out**. A shape can carry words too.
+5. Set the fit, font, speed and background at the bottom. **Cut out the person or product** removes the background of your picture.
+6. Press **Add at playhead**.
+
+In After Effects you get one composition with real text, shape and picture layers. Each has keyframes for position, size, turn and opacity. In Premiere Pro every part is its own clip above your video with keyframes in **Effect Controls**, and words are pictures: to change them, change them in the panel and add the graphic again. Every sound is a clip of its own. The sounds are picked from the panel's library to fit each movement; none are taken from the reference.
+
+It works best on a plain background with parts that don't overlap. A moving background, parts that melt into each other, hand-drawn animation and complex 3D can't be followed well. The panel warns you when the background moves. Set wrong parts to **Leave out**.
+
 ## Cut out a person, pet or product
 
 1. Put the playhead on the clip, and press **My frame** to see your own picture in the preview and in every look.
@@ -520,11 +551,12 @@ The installer downloads these, and they are not part of this repository: [Robust
 ```
 node test/check.js                                    # logic, data and host scripts
 node test/shapes-check.js                             # every shape look and cutout, built in a stand-in for After Effects
+node test/reference-check.js                          # reference styles and Picture graphics, on drawn videos and both stand-ins
 node test/tools-check.js                              # the Toolbox, in stand-ins for both apps
 npx electron test/transitions-check.js                # every transition, drawn
 npx electron test/reel-check.js                       # every kind of moment and animation in all Reel Editor styles and mixes; PART=0/3, 1/3 and 2/3 share it out
 npx electron test/shell.js PPRO video.mp4 out         # the Captions tab outside Adobe (or AEFT)
-npx electron test/shell.js PPRO video.mp4 out fx.html # or another page: panel (all tabs), reel, auto, effects, graphics, carousel, cutout, shapes, grade, library, tools
+npx electron test/shell.js PPRO video.mp4 out fx.html # or another page: panel (all tabs), reel, auto, effects, graphics, carousel, remake, cutout, shapes, grade, library, tools
 ```
 
 For several clips, write them as `"a.mp4|b.mp4"`. Set `CALLS=folder` to record what a panel asks the app to do.

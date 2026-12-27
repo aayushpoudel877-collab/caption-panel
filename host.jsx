@@ -999,7 +999,7 @@ function cpBuild(jsonPath) {
                 function here(l) { l.startTime += at; if (Math.abs(size - 100) > 0.1) l.property('ADBE Transform Group').property('ADBE Scale').setValue([size, size]); }
                 function lane(t, n, see, flat) { // several clips go into a composition of their own
                     var c = main, k, l;
-                    flat = flat || t.clips.length === 1;
+                    flat = (flat || t.clips.length === 1) && !t.text;
                     if (!flat) { c = app.project.items.addComp(t.name, d.W, d.H, 1, d.length, d.fps); c.parentFolder = folder; }
                     for (k = t.clips.length - 1; k >= 0; k--) {
                         var p = t.clips[k], item = seen[p[0]];
@@ -1011,6 +1011,7 @@ function cpBuild(jsonPath) {
                         l = c.layers.add(item); l.startTime = p[1]; l.name = t.clips.length === 1 ? t.name : p[3]; l.label = n + 1;
                         if (flat) here(l);
                     }
+                    if (t.text) for (k = 0; k < t.text.length; k++) { p = t.text[k]; if (p.start >= d.length) continue; l = p.box ? cpBox(c, p) : cpText(c, p); l.inPoint = p.start; l.outPoint = Math.min(p.end, d.length); }
                     if (!flat) { l = main.layers.add(c); l.name = t.name; l.label = n + 1; here(l); }
                 }
                 if (at + d.length > main.duration) main.duration = at + d.length;
@@ -1060,6 +1061,62 @@ function cpBuild(jsonPath) {
         }
         for (i = old ? 0 : 1; i < video.length; i++) put('video', first + i, video[i], d.video[i].clips);
         for (i = 0; i < audio.length; i++) put('audio', sound + i, audio[i], d.audio[i].clips);
+        return '';
+    });
+}
+
+// A graphic in separate layers with keyframes. In After Effects a composition with real words, shapes and pictures, in Premiere Pro a clip for every part.
+// data: { name, W, H, fps, length, at, back: { top, bottom, file } or nothing, parts from the back to the front: [{ name, kind, from, to, keys: [[time, x, y, width %, height %, turn, opacity]], file or text or w, h, round, colour }], sounds: [[path, start, length, dB]] }
+function cpRemake(jsonPath) {
+    return cpRun(function () {
+        var d = cpReadJson(jsonPath), i, j;
+        function flat(list, k) { for (var n = 1; n < list.length; n++) if (Math.abs(list[n][k] - list[0][k]) > 0.01) return false; return true; }
+        function column(list, a, b) { var out = []; for (var n = 0; n < list.length; n++) out.push(b === undefined ? list[n][a] : [list[n][a], list[n][b]]); return out; }
+        if (CP_AE) {
+            cpUndo('Add picture graphic', function () {
+                var main = cpComp(), folder = cpFolder('Picture graphics'), c = app.project.items.addComp(d.name, d.W, d.H, 1, Math.max(d.length, 0.1), d.fps), l, tr, p, g, t, item; c.parentFolder = folder;
+                function shape(w, h, round, colour) {
+                    l = c.layers.addShape(); g = l.property('ADBE Root Vectors Group').addProperty('ADBE Vector Group').property('ADBE Vectors Group'); var r = g.addProperty('ADBE Vector Shape - Rect');
+                    r.property('ADBE Vector Rect Size').setValue([w, h]); r.property('ADBE Vector Rect Roundness').setValue(round);
+                    g.addProperty('ADBE Vector Graphic - Fill').property('ADBE Vector Fill Color').setValue(cpRgb(colour).concat([1]));
+                }
+                if (d.back) { shape(d.W, d.H, 0, d.back.top); l.name = 'Background'; l.property('ADBE Transform Group').property('ADBE Position').setValue([d.W / 2, d.H / 2]); if (d.back.top !== d.back.bottom) cpRamp(l.property('ADBE Effect Parade'), [d.W / 2, 0], d.back.top, [d.W / 2, d.H], d.back.bottom); }
+                for (i = 0; i < d.parts.length; i++) {
+                    p = d.parts[i];
+                    if (p.kind === 'text') l = cpText(c, p.text);
+                    else {
+                        if (p.kind === 'shape') shape(p.w, p.h, p.round, p.colour); else { item = app.project.importFile(new ImportOptions(new File(p.file))); item.parentFolder = folder; item.mainSource.alphaMode = AlphaMode.STRAIGHT; l = c.layers.add(item); }
+                        tr = l.property('ADBE Transform Group'); t = column(p.keys, 0);
+                        var put = function (name, a, b) { var q = tr.property(name), v = column(p.keys, a, b); if (flat(p.keys, a) && (b === undefined || flat(p.keys, b))) q.setValue(v[0]); else q.setValuesAtTimes(t, v); };
+                        put('ADBE Position', 1, 2); put('ADBE Scale', 3, 4); put('ADBE Rotate Z', 5); put('ADBE Opacity', 6);
+                    }
+                    l.name = p.name; l.moveToBeginning(); l.inPoint = p.from; l.outPoint = Math.min(p.to, c.duration);
+                }
+                l = main.layers.add(c); l.startTime = d.at; l.moveToBeginning();
+                for (i = 0; i < d.sounds.length; i++) cpAddFile(d.sounds[i][0], d.at + d.sounds[i][1], d.sounds[i][2], 'audio', d.sounds[i][3]);
+            });
+            return '';
+        }
+        var s = cpSeq(), bin = app.project.rootItem.createBin(d.name), list = d.parts.slice(0), paths = [];
+        if (d.back) list.unshift({ name: 'Background', file: d.back.file, from: 0, to: d.length, keys: [[0, d.W / 2, d.H / 2, 100, 100, 0, 100]] });
+        for (i = 0; i < list.length; i++) paths.push(list[i].file = new File(list[i].file).fsName);
+        if (!app.project.importFiles(paths, true, bin, false)) cpFail('Premiere Pro could not import the parts of the graphic. They are in this folder: ' + new File(paths[0]).parent.fsName);
+        for (i = 0; i < list.length; i++) {
+            var q = list[i], item = cpFindItem(bin, q.file), from = d.at + q.from, to = d.at + q.to, k = null; if (!item) cpFail('This part was not imported: ' + q.file);
+            cpClear(item); item.name = q.name; item.setInPoint(0, 4); item.setOutPoint(q.to - q.from, 4);
+            var track = cpTrack(s, 'video', from, to, true, q.file); track.overwriteClip(item, cpTime(from));
+            for (j = track.clips.numItems - 1; j >= 0; j--) if (Math.abs(track.clips[j].start.seconds - from) < 0.05) { k = track.clips[j]; break; }
+            if (!k) cpFail('Premiere Pro did not put "' + q.name + '" on the timeline.');
+            cpTrim(k, k.start.seconds, to);
+            var m = cpMotion(k).properties, o = null, first = cpSource(k), times = [], even = true;
+            for (j = 0; j < k.components.numItems; j++) if (k.components[j].matchName === 'AE.ADBE Opacity') o = k.components[j].properties[0];
+            for (j = 0; j < q.keys.length; j++) { times.push(cpTime(first + q.keys[j][0] - q.from)); if (Math.abs(q.keys[j][3] - q.keys[j][4]) > 4) even = false; }
+            var set = function (prop, values, still) { if (still) prop.setValue(values[0], true); else cpKeys(prop, times, values); };
+            var pos = column(q.keys, 1, 2); for (j = 0; j < pos.length; j++) pos[j] = [pos[j][0] / d.W, pos[j][1] / d.H];
+            set(m[0], pos, flat(q.keys, 1) && flat(q.keys, 2)); if (!even) { m[3].setValue(false, true); set(m[2], column(q.keys, 3), flat(q.keys, 3)); }
+            set(m[1], column(q.keys, 4), flat(q.keys, 4)); set(m[4], column(q.keys, 5), flat(q.keys, 5)); if (o) set(o, column(q.keys, 6), flat(q.keys, 6));
+        }
+        for (i = 0; i < d.sounds.length; i++) cpAddFile(d.sounds[i][0], d.at + d.sounds[i][1], d.sounds[i][2], 'audio', d.sounds[i][3]);
         return '';
     });
 }

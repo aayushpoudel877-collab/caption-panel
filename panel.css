@@ -223,3 +223,25 @@ input#words { width: 110px; min-height: 32px; padding: 4px 8px; font: inherit; c
 #wall .put { padding: 0; position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 4px; background: var(--play); color: var(--play-ink); opacity: 0; }
 .put::after { content: '+'; position: absolute; inset: 0; font: 600 20px/28px sans-serif; text-align: center; pointer-events: none; }
 #wall button:hover .put, #wall button:focus-visible .put, #wall button[aria-pressed=true] .put { opacity: 1; }
+/* the Reference tab */
+.strip { display: flex; gap: 4px; margin: 10px 0; overflow-x: auto; }
+.strip canvas { height: 96px; border-radius: 3px; flex: none; }
+#reference input[type=number] { width: 72px; min-height: 32px; padding: 4px 8px; font: inherit; color: var(--text); background: var(--raise); border: 1px solid var(--soft); border-radius: 4px; }
+#reference input[type=checkbox] { width: auto; min-height: 0; justify-self: start; }
+#reference input[type=range] { padding: 0; border: 0; }
+#reference input[type=color] { padding: 2px; }
+#reference select { width: 100%; }
+#ref-setup select { width: auto; }
+#ref-told { margin: 0 0 14px; padding-left: 18px; line-height: 1.5; }
+.refs { list-style: none; margin: 0; padding: 0; }
+.refs li { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.refs span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Picture graphics */
+#remake input:not([type=range]):not([type=color]) { min-height: 32px; padding: 4px 8px; font: inherit; color: var(--text); background: var(--raise); border: 1px solid var(--soft); border-radius: 4px; }
+#remake input[type=number] { width: 72px; }
+#remake input[type=color] { width: 56px; }
+.parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.parts li { display: flex; gap: 10px; }
+.parts canvas { width: 84px; align-self: start; border-radius: 3px; flex: none; }
+.parts div { flex: 1; min-width: 0; display: grid; gap: 6px; align-content: start; justify-items: start; }
+.parts select, .parts input[type=text] { width: 100%; }

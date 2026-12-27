@@ -418,5 +418,5 @@
     return { ops, draw, sig, layers, layout: get, moving: st.follow || st.layout === 'bubble' };
   }
 
-  root.Render = { loadFonts, make, css, isDev, sprite, measure, move, mix, font: setFont };
+  root.Render = { tight: TIGHT, loadFonts, make, css, isDev, sprite, measure, move, mix, font: setFont };
 })(window);

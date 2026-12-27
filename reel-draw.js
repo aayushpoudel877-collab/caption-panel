@@ -54,6 +54,25 @@
     });
   }
 
+  // The same words as say() draws, as a list for real text layers in After Effects: boxes first, then words, each with its keyframes
+  const solid = c => c.length > 7 ? c.slice(0, 7) : c;
+  function texts(L, b, y, end, motion, fps = 30) {
+    const out = []; b.lines.slice().sort((p, q) => q.size - p.size).forEach(l => {
+      const s = l.s, z = l.size, first = s.whole ? b.from : l.u[0].start, by = y + l.y, a0 = (s.tilt || 0) * Math.PI / 180, turn = (x, q) => { const cx = l.x + l.w / 2, dx = x - cx, dy = q - by; return [cx + dx * Math.cos(a0) - dy * Math.sin(a0), by + dx * Math.sin(a0) + dy * Math.cos(a0)]; }; if (first >= end - 0.05) return;
+      const box = (color, to, x, q, w, h, start, stop) => { const [X, Y] = turn(x, q); out.push({ box: 'solid', color: solid(color), to: to ? solid(to) : '', x: X, y: Y, w: w - z * 0.4, h: h - z * 0.3, size: z, tilt: s.tilt || 0, start, end: stop }); }; // cpBox makes its box this much larger
+      if (s.box) { const c = [].concat(s.box).map(k => tint(L, k)); box(c[0], c[1], l.x + l.w / 2, by + (l.desc - l.asc) / 2, l.w, l.asc + l.desc + l.py * 2, first, end); }
+      if (s.follow) l.u.forEach((n, i) => { const start = Math.max(first, n.start), stop = l.u[i + 1] ? Math.max(start + 0.04, l.u[i + 1].start) : end; if (stop <= end) box(tint(L, s.follow), '', l.x + n.x, by + (l.desc - l.asc) / 2, n.w + z * 0.36, l.asc + l.desc + l.py * 1.1, start, stop); });
+      l.u.forEach(n => {
+        const start = (s.whole ? first : Math.max(n.start, first)) + (s.box ? 0.06 : 0), kind = s.motion || motion || L.motion, cut = kind === 'wipe' || kind === 'grow', mid = (n.asc - n.desc) / 2, keys = [], times = [start]; if (start >= end - 0.03) return;
+        for (let t = start + 1 / fps; t < Math.min(start + 0.4, end - 0.1); t += 1 / fps) times.push(t); if (end - 0.1 > times[times.length - 1] + 0.005) times.push(end - 0.1); times.push(end - 0.001);
+        times.forEach(t => { const m = move(cut ? 'cut' : kind, t, start, end, z), [x, q] = turn(l.x + n.x + m.dx, by - mid + m.dy); keys.push([t, x, q, m.sx * 100 / l.tall, m.sy * 100, m.r * 180 / Math.PI + (s.tilt || 0), 100 * m.a * clamp((end - t) / 0.1) * (cut ? clamp(out3(t, start) * 3) : 1), m.b].map(v => +v.toFixed(3))); });
+        const F = root.Styles.FONTS, dev = root.Render.isDev(n.text), f = dev ? F[s.font].dev : s.font, p = l.paint; out.push({ text: n.text, font: F[f].file, size: +(z * l.tall).toFixed(1), track: !dev && root.Render.tight.has(f) ? -35 : 0, mid: +mid.toFixed(1), asc: +n.asc.toFixed(1), desc: +n.desc.toFixed(1), w: n.w * l.tall, fill: [solid(p.fill[0]), solid(p.fill[p.fill.length - 1])], across: !!p.across, light: p.light, glow: p.glow ? solid(p.glow) : '', depth: p.depth ? solid(p.depth) : '#000000', edge: '', keys, start, end });
+      });
+    });
+    return out;
+  }
+  const out3 = (t, start) => out((t - start) / 0.26);
+
   // ---------- icons ----------
   const OWN = { instagram: ['#6a3df5', '#e1306c', '#fcaf45'], youtube: ['#ff2a2a', '#d80000'], tiktok: ['#1c1c1e', '#000000'], facebook: ['#2f8dff', '#0a5fe0'], whatsapp: ['#4be073', '#12a83f'], messenger: ['#2aa3ff', '#a03bff'], telegram: ['#46bcf0', '#1c8fd0'], viber: ['#8f6bf5', '#6b46d9'], spotify: ['#2bdc6b', '#159f45'], netflix: ['#e50914', '#8f050c'], snapchat: ['#ffe92e', '#f5d400'], pinterest: ['#f0384b', '#b30b1c'], shopify: ['#a7d04c', '#6f9a22'], paypal: ['#1f6fd6', '#0a3b8f'], zoom: ['#4b9bff', '#1a62e0'], discord: ['#7785ff', '#4954d9'], duolingo: ['#79e02a', '#4fb000'], claude: ['#e08a66', '#c55f3a'], figma: ['#ff7a5c', '#a259ff'], google: ['#ffffff', '#e9edf5'], gmail: ['#ffffff', '#e9edf5'] };
   function glyph(g, name, x, y, z, color, { width = 2, fill } = {}) {
@@ -124,5 +143,5 @@
   const counted = (text, p) => { const f = root.Graphics.format(text); return f.write(f.value * out(p)); };
 
   const S = (of, font, size, fill, more) => Object.assign({ of, font, size, fill: [].concat(fill, fill).slice(0, 2) }, more);
-  root.Reel = { set, say, tile, glyph, panel, ground, chart, counted, label, tint, S, rr, wash, glow, drop, see, bright, frame95, out, both, back, clamp, lerp, rand, mix };
+  root.Reel = { set, say, texts, tile, glyph, panel, ground, chart, counted, label, tint, S, rr, wash, glow, drop, see, bright, frame95, out, both, back, clamp, lerp, rand, mix };
 })(window);

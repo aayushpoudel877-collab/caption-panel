@@ -300,7 +300,7 @@
       else if (g.kind === 'top') { hit('whoosh', g.from); if (g.act === 'search') hit('type', g.from + 0.5); else if (g.act === 'warn') hit('hit', g.from + 0.14); else if (g.act === 'note' || g.act === 'chat') hit('ding', g.from + 0.16); else hit('click', g.from + 0.3); }
       else if (g.kind === 'cta') { hit('pop', g.from); hit('click', g.from + 0.75); }
     });
-    joins.forEach(j => hit('whoosh', j, -1)); if (end) { hit('swipe', end); hit('end', end + 0.5); }
+    joins.forEach(j => hit(look.cutHit || 'whoosh', j, -1)); if (look.cutHit) cuts.forEach(c => hit(look.cutHit, c, -4)); // a reference with a sound on its cuts if (end) { hit('swipe', end); hit('end', end + 0.5); }
     return out.sort((a, b) => a.at - b.at);
   }
 

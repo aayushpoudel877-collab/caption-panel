@@ -185,7 +185,7 @@ async function finish(info, plan, dir, shots, tracks, audio, limit = 'limit=0.89
 // ---------- on the timeline ----------
 // Every layer gets a track in Premiere Pro, or a composition of its own in After Effects
 async function placed(here) {
-  say('Putting it on the timeline', null); const { plan, info } = made, video = [{ name: 'Shots', clips: made.shots.map((f, i) => [f, plan.shots[i].from / FPS, plan.shots[i].frames / FPS, `Shot ${i + 1}`]) }].concat(made.layers.filter(l => l.clips.length)), audio = made.sounds;
+  say('Putting it on the timeline', null); const { plan, info } = made, video = [{ name: 'Shots', clips: made.shots.map((f, i) => [f, plan.shots[i].from / FPS, plan.shots[i].frames / FPS, `Shot ${i + 1}`]) }].concat(made.layers.filter(l => l.clips.length).map(l => { if (info.app !== 'AEFT' || !$('live') || !$('live').checked) return l; const text = l.clips.flatMap(c => c.text || []), clips = l.clips.filter(c => !c.text); return text.length ? { name: l.name, clips, text } : l; })), audio = made.sounds;
   await host(`cpBuild(${sendJson('edit', { name: made.name, W: info.W, H: info.H, fps: FPS, length: plan.total / FPS, here: here ? 1 : 0, video, audio })})`);
   const AE = info.app === 'AEFT'; return `It is on ${here ? 'your open timeline, from the playhead' : `a new ${AE ? 'composition' : 'sequence'}, "${made.name}"`}, in ${video.length + audio.length} layers: ${video.concat(audio).map(l => l.name.toLowerCase()).join(', ')}.${here ? ' Mute your old voice track if you hear it twice.' : ''}`;
 }

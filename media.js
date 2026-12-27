@@ -10,8 +10,8 @@ function pipe(args, onData, format = 'rawvideo') {
     p.on('close', code => { job = null; stopped ? no(new Error('Cancelled.')) : code ? no(new Error(blame(err) || 'ffmpeg stopped')) : ok(); });
   });
 }
-async function* pictures(args, size) { // raw frames from ffmpeg, one at a time; it waits for us
-  const p = spawn(tools.ffmpeg, ['-v', 'error', ...args, '-f', 'rawvideo', '-'], { windowsHide: true, cwd: TMP }); let err = '', at = 0; const buf = Buffer.alloc(size);
+async function* pictures(args, size, kind = 'rawvideo') { // raw frames from ffmpeg, one at a time; it waits for us
+  const p = spawn(tools.ffmpeg, ['-v', 'error', ...args, '-f', kind, '-'], { windowsHide: true, cwd: TMP }); let err = '', at = 0; const buf = Buffer.alloc(size);
   p.stderr.on('data', d => { err = (err + d).slice(-1000); }); p.on('error', e => { err = e.message; });
   try { for await (const d of p.stdout) for (let k = 0; k < d.length;) { const n = Math.min(size - at, d.length - k); d.copy(buf, at, k, k + n); at += n; k += n; if (at === size) { at = 0; yield buf; } } if (err) throw new Error(blame(err)); } finally { p.kill(); }
 }

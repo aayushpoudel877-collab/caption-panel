@@ -96,7 +96,7 @@ function heads(c) {
     const some = rows.slice(top + Math.round(h * 0.02), top + Math.round(h * 0.08)).filter(r => r[0]), wide = some.map(r => r[0]).sort((a, b) => a - b)[some.length >> 1] || w * 0.2, chin = Math.min(h * 0.8, top + Math.max(h * 0.05, Math.min(h * 0.24, wide * 1.15))), face = rows.slice(top, Math.round(chin)).filter(r => r[0]);
     list.push({ t: f / LOOKS_PER_SECOND, x: face.reduce((a, r) => a + r[1], 0) / face.length / w, top: top / h, chin: chin / h });
   }
-  return t => { const o = { x: 0, top: 0, chin: 0 }; let k = 0; for (const s of list) { const g = Math.exp(-((s.t - t) ** 2) * 1.6) + 1e-9; k += g; for (const n in o) o[n] += s[n] * g; } for (const n in o) o[n] /= k; return o; };
+  const at = t => { const o = { x: 0, top: 0, chin: 0 }; let k = 0; for (const s of list) { const g = Math.exp(-((s.t - t) ** 2) * 1.6) + 1e-9; k += g; for (const n in o) o[n] += s[n] * g; } for (const n in o) o[n] /= k; return o; }; at.list = list; return at;
 }
 async function findBody(c) { // a quick look at the whole clip, twice a second
   c.looks = Math.max(1, Math.floor(c.len * LOOKS_PER_SECOND));
@@ -231,7 +231,7 @@ async function moments(info, dir, shots) {
         if (lane.kind === 'graphics') for (const { graphic: k } of rows) if (k && k.media && t >= k.from && t < k.to) { if (!feeds.has(k)) feeds.set(k, await mediaFrames(k.media.path, FPS, 1.1 * Math.max(W, H))); k.media.now = await feeds.get(k).at(Math.round((t - k.from) * FPS)); }
         if (r >= 0) { bg.clearRect(0, 0, W, H); show.paint('back', bg, t, lane.kind); if (who) { bg.save(); bg.globalCompositeOperation = 'destination-out'; bg.imageSmoothingQuality = 'high'; bg.drawImage(who.cut(r), 0, 0, W, H); bg.restore(); } g.drawImage(b, 0, 0); }
         show.paint('front', g, t, lane.kind); if (F % 6 === 0) say(`Adding ${lane.name.toLowerCase()}, clip ${done} of ${count}`, done / count);
-      });
+      }); if (lane.kind === 'words') lane.clips[lane.clips.length - 1].text = show.live(m.row);
     }
   } finally { if (who) who.close(); feeds.forEach(f => f.close()); media.forEach(m => { delete m.now; }); }
   return lanes.map(({ name, clips }) => ({ name, clips }));
@@ -245,7 +245,7 @@ async function score(dir) {
     const loop = Array.from({ length: n - 1 }, (_, i) => `[${i ? 'x' + i : 'm0'}][m${i + 1}]acrossfade=d=1.5[x${i + 1}]`), gate = dips.length ? `volume='1-0.92*min(1,${dips.map(t => `max(0,min(1,(t-${(t - 0.42).toFixed(2)})/0.12))*lt(t,${(t - 0.02).toFixed(2)})`).join('+')})':eval=frame,` : '', file = path.join(TMP, 'reel-music.wav');
     await run(tools.ffmpeg, ['-v', 'error', '-y', ...Array.from({ length: n }, () => ['-i', bed]).flat(), '-i', raw[0], '-filter_complex', [...Array.from({ length: n }, (_, i) => `[${i}:a:0]aresample=48000,aformat=channel_layouts=stereo[m${i}]`), ...loop, `[${n > 1 ? 'x' + (n - 1) : 'm0'}]${pickd === 'own' ? 'loudnorm=I=-16:TP=-1.5,aresample=48000,' : ''}volume=-5dB,${gate}aformat=sample_fmts=fltp:channel_layouts=stereo[l]`, `[${n}:a]aformat=sample_fmts=fltp:channel_layouts=stereo[v]`, `[l][v]sidechaincompress=threshold=0.015:ratio=2.3:attack=25:release=450,afade=d=0.15,afade=t=out:st=${Math.max(0, total - 1.4)}:d=1.4,apad[o]`].join(';'), '-map', '[o]', ...endAt(plan), file]); raw.push(file); names.push('Music.wav');
   }
-  const hits = $('effects').checked ? Director.sounds(rows, look, { joins: plan.joins.map(j => j.cut / FPS), end }) : [], [heard] = await hitTrack(plan, hits, path.join(TMP, 'reel-sounds.wav')); if (heard) { raw.push(heard); names.push('Sounds.wav'); }
+  const hits = $('effects').checked ? Director.sounds(rows, look, { joins: plan.joins.map(j => j.cut / FPS), cuts: plan.shots.slice(1).filter(s => !s.hold).map(s => s.from / FPS), end }) : [], [heard] = await hitTrack(plan, hits, path.join(TMP, 'reel-sounds.wav')); if (heard) { raw.push(heard); names.push('Sounds.wav'); }
   let loud = -16; await run(tools.ffmpeg, ['-v', 'error', ...raw.flatMap(f => ['-i', f]), '-filter_complex', `${raw.map((_, i) => `[${i}:a]`).join('')}amix=inputs=${raw.length}:normalize=0,ebur128=metadata=1,ametadata=print:key=lavfi.r128.I:file=-`, '-f', 'null', os.devNull], l => { const m = /r128\.I=(-?[\d.]+)/.exec(l); if (m) loud = +m[1]; });
   const gain = Math.max(-8, Math.min(8, -14 - loud)), out = []; // about as loud as the apps play videos, with the same balance on the timeline
   for (const [i, f] of raw.entries()) { const o = path.join(f === heard ? TMP : dir, names[i]); await run(tools.ffmpeg, ['-v', 'error', '-y', '-i', f, '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.84:level=disabled`, '-ar', '48000', o]); out.push(o); }
@@ -270,12 +270,14 @@ $('plan').onclick = () => press(async () => { stillPicture(); words = null; awai
 $('make').onclick = () => press(make);
 $('add').onclick = () => busy(async () => say(await placed(wherever() === 'here')));
 
+$('for-live').hidden = JSON.parse(window.__adobe_cep__.getHostEnvironment()).appName !== 'AEFT';
+
 // ---------- tabs ----------
-const TABS = ['words', 'styles', 'extras', 'list'];
+const TABS = ['words', 'styles', 'reference', 'extras', 'list'];
 function tab(name, focus) { TABS.forEach(n => { const on = n === name, b = $('tab-' + n); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(n).hidden = !on; if (on && focus) b.focus(); }); }
-TABS.forEach((n, i) => { $('tab-' + n).onclick = () => tab(n); $('tab-' + n).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: 3 }[e.key]; if (d) tab(TABS[(i + d) % 4], true); }; });
+TABS.forEach((n, i) => { $('tab-' + n).onclick = () => tab(n); $('tab-' + n).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) tab(TABS[(i + (d < 0 ? TABS.length - 1 : d)) % TABS.length], true); }; });
 
 let tiles = [];
-Render.loadFonts().then(() => { tiles = wall(LOOKS.map(l => l.name), (i, g, W, H, sec) => drawDemo(coloured(LOOKS[i]), g, W, H, sec), choose, [180, 320]); choose(Math.max(0, LOOKS.findIndex(l => l.name === kept.look))); requestAnimationFrame(frame); });
+Render.loadFonts().then(() => { References.load(); tiles = wall(LOOKS.map(l => l.name), (i, g, W, H, sec) => drawDemo(coloured(LOOKS[i]), g, W, H, sec), choose, [180, 320]); References.ready(); choose(Math.max(0, LOOKS.findIndex(l => l.name === kept.look))); requestAnimationFrame(frame); });
 $('tint').checked = kept.tint !== false; if (kept.brand.logo) loadLogo(kept.brand.logo).catch(() => loadLogo('')).then(() => { if (tiles.length) recolour(); else dye = inked(); }); // the file may have been moved
 listClips(); listRows();

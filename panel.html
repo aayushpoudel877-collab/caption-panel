@@ -8,7 +8,7 @@
 <nav aria-label="Tools"></nav>
 <script>
 // The one window. Every tool is a page in a frame that is made when you first open it and then kept, so changing tabs loses nothing and work goes on.
-const TOOLS = { reel: 'Reel Editor', main: 'Captions', auto: 'Auto Edit', fx: 'Transitions', effects: 'Effects', graphics: 'Graphics', library: 'Sounds & photos', carousel: 'Carousel', cutout: 'Cutout', shapes: 'Glass', grade: 'Colour', tools: 'Toolbox' };
+const TOOLS = { reel: 'Reel Editor', main: 'Captions', auto: 'Auto Edit', fx: 'Transitions', effects: 'Effects', graphics: 'Graphics', library: 'Sounds & photos', carousel: 'Carousel', remake: 'Picture graphics', cutout: 'Cutout', shapes: 'Glass', grade: 'Colour', tools: 'Toolbox' };
 const nav = document.querySelector('nav'), frames = {}, tabs = {};
 var card = document.createElement('canvas').getContext('webgl'); // shared by the pages: a browser gives a window only 16 of these
 // Opens a tool. Gives its window once the page has loaded.

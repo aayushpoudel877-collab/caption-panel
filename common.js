@@ -202,7 +202,7 @@ async function writeClip(info, file, f0, f1, paint, label, solid) {
 
 // ---------- changing a clip later ----------
 // Each clip has the settings it was made from in a file beside it. "Change clip" opens them again, and "Update clip" puts a new clip in the place of the old one.
-const TOOLS = { main: 'Captions', reel: 'Reel Editor', auto: 'Auto Edit', fx: 'Transitions', effects: 'Effects', graphics: 'Graphics', library: 'Sounds & photos', carousel: 'Carousel', cutout: 'Cutout', shapes: 'Glass', grade: 'Colour', tools: 'Toolbox' };
+const TOOLS = { main: 'Captions', reel: 'Reel Editor', auto: 'Auto Edit', fx: 'Transitions', effects: 'Effects', graphics: 'Graphics', library: 'Sounds & photos', carousel: 'Carousel', remake: 'Picture graphics', cutout: 'Cutout', shapes: 'Glass', grade: 'Colour', tools: 'Toolbox' };
 const TOOL = path.basename(location.pathname, '.html').replace('index', 'main'), beside = file => file.replace(/\.mov$/i, '.json');
 let change = null, snapshot = null, snapped = null; // change: the clip being changed, { file, at, from, length, uses }. Times are seconds; at is where its first frame is now, from where it was when it was made
 // get() gives the panel's settings, put(settings) sets the panel to them and may return a note

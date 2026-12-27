@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Picture graphics</title>
+<link rel="stylesheet" href="panel.css">
+<body>
+<header>
+  <button id="ref" class="main">Choose reference graphic</button>
+  <button id="pics">Choose my pictures</button>
+  <span id="have">Start with a short video of a graphic you like</span>
+</header>
+<p id="status" role="status" hidden><span></span><progress max="1"></progress><button id="cancel">Cancel</button></p>
+<main>
+  <section id="stage" aria-label="Preview">
+    <canvas id="preview" width="540" height="960" aria-label="Your graphic"></canvas>
+  </section>
+  <section id="work">
+    <div id="remake" role="region" aria-label="Parts of the graphic" class="pane">
+      <p id="start" class="empty">The panel follows every part that moves in the reference and puts your pictures and words in their place. It works best on a graphic with a plain background, 1 to 15 seconds long. Hand-drawn or complex 3D animation cannot be rebuilt.</p>
+      <div id="setup" hidden>
+        <div id="strip" class="strip"></div>
+        <label>From <input id="from" type="number" min="0" step="0.1"></label>
+        <label>to <input id="to" type="number" min="0" step="0.1"> seconds</label>
+        <label>Copy <select id="side"><option value="">The whole picture</option><option value="left">Left half</option><option value="right">Right half</option><option value="top">Top half</option><option value="bottom">Bottom half</option></select></label>
+        <button id="study" class="main">Study this part</button>
+      </div>
+      <div id="found" hidden>
+        <p id="told"></p>
+        <ul id="parts" class="parts"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="options">
+  <label>Pictures <select id="fit"><option value="cover">Fill the part</option><option value="contain">Show all of the picture</option><option value="subject">Cut out the person or product</option></select></label>
+  <label>Font <select id="font"></select></label>
+  <label>Speed <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1"></label>
+  <label>Background <select id="ground"><option value="ref">Like the reference</option><option value="own">My colour</option><option value="">See-through</option></select><input type="color" id="colour" value="#101a2c" aria-label="Background colour" hidden></label>
+  <label><input type="checkbox" id="sounds" checked> Sound effects</label>
+  <button id="add" class="main" disabled>Add at playhead</button>
+</footer>
+<script src="captions.js"></script>
+<script src="styles.js"></script>
+<script src="render.js"></script>
+<script src="common.js"></script>
+<script src="media.js"></script>
+<script src="wall.js"></script>
+<script src="parts-core.js"></script>
+<script src="remake.js"></script>
+</body>
+</html>

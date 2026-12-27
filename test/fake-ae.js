@@ -117,6 +117,7 @@ class Layer {
     Object.assign(this, { comp: c, name: 'Layer', comment: '', enabled: true, hasVideo: true, audioEnabled: false, locked: false, shy: false, selected: false, adjustmentLayer: false, threeDLayer: false, blendingMode: 'NORMAL', inPoint: 0, outPoint: c.duration, startTime: 0, stretch: 100, width: c.width, height: c.height, source: null, hasAudio: false, groups: [] }, o);
     this.placed = true;
     const add = (m, first) => { const n = new Node(this, null, m, m, first); this.groups.push(n); return n; };
+    if (this.hasAudio || /\.(wav|mp3)$/i.test(this.name)) add('ADBE Audio Group', [['ADBE Audio Levels', '', [0, 0]]]);
     add('ADBE Transform Group', [['ADBE Anchor Point', '', [0, 0, 0]], ['ADBE Position', '', [c.width / 2, c.height / 2, 0]], ['ADBE Position_0', '', 0], ['ADBE Position_1', '', 0], ['ADBE Scale', '', [100, 100, 100]], ['ADBE Rotate Z', '', 0], ['ADBE Opacity', '', 100]]);
     if (this.source) this.tr('ADBE Anchor Point').value = [this.width / 2, this.height / 2, 0];
     add('ADBE Effect Parade', LIST); add('ADBE Mask Parade', LIST);

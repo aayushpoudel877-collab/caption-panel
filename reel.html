@@ -28,6 +28,7 @@
     <div role="tablist" aria-label="Steps">
       <button role="tab" id="tab-words" aria-controls="words" aria-selected="true">Transcript</button>
       <button role="tab" id="tab-styles" aria-controls="styles" aria-selected="false" tabindex="-1">Style</button>
+      <button role="tab" id="tab-reference" aria-controls="reference" aria-selected="false" tabindex="-1">Reference</button>
       <button role="tab" id="tab-extras" aria-controls="extras" aria-selected="false" tabindex="-1">Pictures and brand</button>
       <button role="tab" id="tab-list" aria-controls="list" aria-selected="false" tabindex="-1">Plan</button>
     </div>
@@ -41,6 +42,30 @@
       </div>
     </div>
     <div id="styles" role="tabpanel" aria-labelledby="tab-styles" hidden><div id="wall" class="tall"></div></div>
+    <div id="reference" role="tabpanel" aria-labelledby="tab-reference" hidden>
+      <p class="empty">Add a finished video whose editing you like. The panel looks at every frame and makes a style from it for your own video. Its pictures, words and sound are never copied.</p>
+      <div class="row">
+        <button id="ref-pick">Add a reference video</button>
+        <span id="ref-have"></span>
+      </div>
+      <div id="ref-setup" hidden>
+        <div id="ref-strip" class="strip" aria-label="Pictures from the reference"></div>
+        <div class="row">
+          <label>Copy <select id="ref-side"><option value="">The whole picture</option><option value="left">Left half</option><option value="right">Right half</option><option value="top">Top half</option><option value="bottom">Bottom half</option></select></label>
+          <label>From <input id="ref-from" type="number" min="0" step="0.5" value="0"> s</label>
+          <label>to <input id="ref-to" type="number" min="1" step="0.5"> s</label>
+          <button id="ref-study" class="main">Study it</button>
+        </div>
+        <p class="empty">For a before and after video, choose the side or the seconds with the finished edit.</p>
+      </div>
+      <div id="ref-found" hidden>
+        <h2>What it found</h2>
+        <ul id="ref-told"></ul>
+        <h2>Correct anything that is wrong</h2>
+        <div id="ref-knobs" class="fields"></div>
+      </div>
+      <div id="ref-kept"></div>
+    </div>
     <div id="extras" role="tabpanel" aria-labelledby="tab-extras" hidden>
       <h2>Your pictures and videos</h2>
       <p class="empty">A picture comes up when its file name is said, so call it malta.jpg or visa.png. The others are spread over the video.</p>
@@ -60,6 +85,7 @@
   <label><input type="checkbox" id="effects" checked> Sound effects</label>
   <label>Animations <select id="motion"><option value="full">Often</option><option value="few">A few</option><option value="none">None</option></select></label>
   <label title="Big words and animations go behind you. Without it there are no animations."><input type="checkbox" id="behind" checked> Behind the person</label>
+  <label id="for-live" hidden title="The words become text layers whose words, colours and movement you can change. Without it they are clips that look exactly like the preview."><input type="checkbox" id="live" checked> Words as text layers</label>
   <label><input type="checkbox" id="ending" checked> Last card</label>
   <label>Put it on <select id="where"><option value="new">A new timeline</option><option value="here">My open timeline, at the playhead</option></select></label>
   <button id="plan">Plan the edit</button>
@@ -86,6 +112,8 @@
 <script src="motion.js"></script>
 <script src="reel-list.js"></script>
 <script src="reel-more.js"></script>
+<script src="reference-core.js"></script>
 <script src="reel.js"></script>
+<script src="reference.js"></script>
 </body>
 </html>
