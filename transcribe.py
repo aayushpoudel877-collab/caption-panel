@@ -24,7 +24,7 @@ def bare(pieces, words):
 
 
 if sys.argv[1] == "check":
-    assert stuck("आप पिजा " + "आप " * 60) and stuck("ha" * 400, 9) and not stuck("तपाईंको लागि राम्रो option भनेको Malta पनि हुन सक्छ हजुर", 2.6) and not stuck("no no no")
+    assert stuck("आप पिजा " + "आप " * 60) and stuck("ha" * 400, 9) and not stuck("हाम्रो नयाँ class को लागि laptop चाहिन्छ कि phone भए पनि पुग्छ", 2.6) and not stuck("no no no")
     assert bare([(0, 11), (11.2, 22), (22.4, 22.8)], [{"s": 11.5, "e": 21}]) == [(0, 11)]
     sys.exit()
 audio, out, language, model_name = sys.argv[1:5]

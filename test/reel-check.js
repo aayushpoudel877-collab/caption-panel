@@ -3,7 +3,7 @@ const [part, parts] = (process.env.PART || '0/1').split('/').map(Number); // PAR
 process.argv = [process.argv[0], 'x', 'PPRO', '', '', 'reel.html'];
 const { app } = require('electron');
 require('./shell.js').then(w => w.webContents.executeJavaScript(`(async () => { try {
-  const LOOKS = Reel.LOOKS.filter((_, i) => i % ${parts} === ${part});
+  const LOOKS = Reel.LOOKS.filter(l => !References.list().some(k => k.name === l.name)).filter((_, i) => i % ${parts} === ${part});
   const texts = ['Stop scrolling now', 'Visa को 45% मात्र', 'captions, music, colour', 'Rs. 1,25,000 in 3 hours', 'सम्पर्क गर्नुहोस्'], pic = figure(320, 200).room, media = [{ path: 'a', name: 'a.jpg', pic }];
   const graphics = ['none', 'icons:clock', 'icons:brand:youtube', 'number', 'number:up', 'number:down', 'list', 'top:search', 'top:chat', 'top:note', 'top:step', 'top:warn', 'roll:a', 'swap:a', 'window:a', 'cta:follow', 'cta:subscribe', 'cta:comment', 'cta:share', 'cta:save', 'cta:call', 'cta:message', 'cta:download', 'cta:link', 'cta:visit'];
   const brand = { name: 'Your Name', topic: 'नेपाली topic', lines: ['98XXXXXXXX', 'your-site.com', 'you@your-site.com'], button: 'Call now', logo: pic }; let drawn = 0, moved = 0, empty = [];
