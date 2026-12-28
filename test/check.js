@@ -385,6 +385,6 @@ for (const make of [premiere, afterEffects]) {
   assert.deepStrictEqual(told([v(0, 4), v(4, 9), a(0, 9)], 30), []); assert.deepStrictEqual(told([v(1, 4), v(3, 5), v(5.5, 5.5 + 1 / 30), a(0, 7)], 30), ['Black for 1 s', 'Black for 0.5 s', '"Shot" shows for a single frame', 'The sound goes on 1.5 s after the picture']);
   assert.deepStrictEqual(told([v(0, 4, 'x'), v(4, 5, 'x'), a(0, 3)], 30, 6, () => false), ['The file of "Shot" is missing', 'No sound for the last 2 s', 'Black for the last 1 s of the composition']); assert.deepStrictEqual(told([a(0, 3)], 30), ['There is no picture on the timeline']);
 }
-require('./tools-check.js'); require('./shapes-check.js');
+require('./tools-check.js'); require('./shapes-check.js'); require('./taste-check.js');
 fs.unlinkSync(tmp);
 Promise.all(finish).then(() => console.log('All checks passed:', S.PRESETS.length, 'styles,', Object.keys(S.FONTS).length, 'fonts,', TRANSITIONS.length, 'transitions,', EFFECTS.length + Pi.length, 'effects,', require('../text-moves.js').LIST.length, 'text moves,', G.LOOKS.length, 'grades,', Au.TEMPLATES.length, 'templates,', sounds.length, 'sounds,', Gx.LIST.length, 'graphics,', Ca.TEMPLATES.length, 'carousels')).catch(e => { console.error(e); process.exit(1); });

@@ -1,4 +1,4 @@
-// The Reel Editor: a raw video and its transcript in, a finished edit out. What goes where is decided by rules (director.js); the only learned model is the one that finds the person.
+// The Reel Editor: a raw video and its transcript in, a finished edit out. What goes where is decided by rules (director.js); the learned parts are the model that finds the person and the two small networks of the Feedback tab (taste.js).
 const LOOKS = Reel.LOOKS, LOOKS_PER_SECOND = 2, FIELDS = { name: 'Name', topic: 'Topic', line1: 'Contact line 1', line2: 'Contact line 2', line3: 'Contact line 3', button: 'Button' };
 const COLOURS = { a: 'Main', b: 'Second', c: 'Third', ink: 'Words', card: 'Cards' }, BEDS = JSON.parse(fs.readFileSync(path.join(HERE, 'music', 'music.json'), 'utf8'));
 const kept = Object.assign({ colours: {}, brand: {}, look: 'Teal and gold' }, JSON.parse(localStorage.getItem('reel') || '{}')), keep = () => localStorage.setItem('reel', JSON.stringify(kept));
@@ -38,17 +38,18 @@ function drawDemo(L, g, W, H, sec) { const d = demo(L, W, H), f = figure(W, H); 
 // ---------- choosing ----------
 const paletteOf = l => { const k = kept.colours[l.name] || {}, p = inked() || { main: l.a, second: l.b, colours: [] }; return Object.assign({}, p, { main: k.a || p.main, second: k.b || p.second }); };
 const coloured = l => l.mix ? Reel.blend(l, paletteOf(l)) : Object.assign({}, l, inked() && Logo.wear(l, inked()), kept.colours[l.name]);
+const worn = i => Taste.apply(coloured(LOOKS[i]), Feedback.tune()); // with what the user asked for in the Feedback tab
 function choose(i) {
-  now = i; look = coloured(LOOKS[i]); kept.look = look.name; keep(); tiles.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('about').textContent = `${look.name}. ${look.about}`; stillPicture(); showColours();
+  now = i; look = worn(i); kept.look = look.name; keep(); tiles.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('about').textContent = `${look.name}. ${look.about}`; stillPicture(); showColours();
   if (words) arrange(); // the words are already timed, so a new style is planned at once
 }
 function stillPicture() { made = plan && { plan }; $('add').hidden = true; $('result').hidden = true; $('result').pause(); $('preview').hidden = false; from = performance.now(); }
 function showColours() {
   const box = $('colours'); box.textContent = '';
-  Object.entries(COLOURS).filter(([k]) => LOOKS[now][k] && (!look.mix || k === 'a' || k === 'b')).forEach(([k, name]) => { const n = el('input', { type: 'color', value: look[k] }); n.oninput = () => { kept.colours[look.name] = Object.assign({}, kept.colours[look.name], { [k]: n.value }); keep(); look = coloured(LOOKS[now]); stillPicture(); if (plan) remake(); }; box.append(el('label', {}, name, n)); });
+  Object.entries(COLOURS).filter(([k]) => LOOKS[now][k] && (!look.mix || k === 'a' || k === 'b')).forEach(([k, name]) => { const n = el('input', { type: 'color', value: look[k] }); n.oninput = () => { kept.colours[look.name] = Object.assign({}, kept.colours[look.name], { [k]: n.value }); keep(); look = worn(now); stillPicture(); if (plan) remake(); }; box.append(el('label', {}, name, n)); });
   if (kept.colours[look.name]) box.append(el('button', { textContent: 'Undo colours', onclick: () => { delete kept.colours[look.name]; choose(now); } }));
 }
-function forget() { words = plan = show = small = null; rows = []; wishes.clear(); at = -1; stillPicture(); listRows(); } // the video or the transcript changed
+function forget() { Feedback.fresh(); words = plan = show = small = null; rows = []; wishes.clear(); at = -1; stillPicture(); listRows(); } // the video or the transcript changed
 function listClips() { $('have').textContent = clips.length ? clips.map(c => path.basename(c.file)).join(', ') : 'No video yet'; $('pick').textContent = clips.length ? 'Change raw video' : 'Add raw video'; }
 const VIDEOS = 'Videos:*.mp4;*.mov;*.m4v;*.mkv;*.avi;*.webm;*.mts,All files:*.*';
 function use(files) { if (!files.length) return; clips.forEach(c => c.body && c.body.close()); clips = [...new Set(files)].map(file => ({ file })); forget(); listClips(); }
@@ -125,8 +126,9 @@ async function prepare() {
   words = (await readWords()).filter(w => w.t.replace(Script.EMOJI, '')).map((w, id) => Object.assign({}, w, { id }));
 }
 function arrange() { // shots, phrases and graphics for the chosen style
+  Feedback.begin();
   const L = look, t = { kind: 'Talking', calm: true, cuts: L.cuts, zoom: L.zoom.map(z => z * 1.008), // a thin black line at the edge of some videos stays outside
-    push: L.push, max: L.hold || 3, look: L.grade, strength: L.strength }, b = brand();
+    push: L.push, max: L.hold || 3, look: L.grade, strength: L.strength, bright: L.bright }, b = brand();
   plan = Auto.talk(t, clips, Director.phrases(words, L), { fps: FPS, length: 36000, keep: $('pauses').value === 'keep' }); if (!plan.shots.length) throw new Error('No words were found in this video.');
   end = undefined;
   if ($('ending').checked && (b.name || b.logo || b.lines.some(Boolean))) { const last = plan.shots[plan.shots.length - 1], frames = Math.round(4.2 * FPS); end = plan.total / FPS; plan.shots.push(Object.assign({}, last, { from: plan.total, frames, at: Math.max(0, last.at + last.span - 0.12), span: 1 / FPS, map: new Array(frames).fill(0), push: 0, words: [], hold: true })); plan.total += frames; }
@@ -186,7 +188,7 @@ function rewrite(r, text) { // the user's own wording for one phrase; it keeps i
 // ---------- the preview ----------
 const stills = new Map();
 async function still(s, i, raw) { // one graded picture of the raw video, at the size of the preview
-  const { width: W, height: H } = $('preview'), id = [clips[s.clip].file, raw.toFixed(1), look.grade, W, H, s.x.toFixed(3), s.y.toFixed(3)].join('|'); if (stills.has(id)) return stills.get(id);
+  const { width: W, height: H } = $('preview'), id = [clips[s.clip].file, raw.toFixed(1), look.grade, look.strength, look.bright, W, H, s.x.toFixed(3), s.y.toFixed(3)].join('|'); if (stills.has(id)) return stills.get(id);
   const c = canvas(W, H); for await (const b of pictures(shotSource(s, i, W, H, true, Math.max(0, Math.min(clips[s.clip].len - 0.15, raw))).args, W * H * 4)) c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b), W, H), 0, 0);
   if (stills.size > 40) stills.delete(stills.keys().next().value); stills.set(id, c); return c;
 }
@@ -238,14 +240,14 @@ async function moments(info, dir, shots) {
 }
 // Voice, music and sounds, each on its own track. The music steps back while someone talks, stops for a moment before a big word, and comes up on the last card.
 async function score(dir) {
-  const total = plan.total / FPS, raw = [path.join(TMP, 'reel-voice.wav')], names = ['Voice.wav'], pickd = $('music').value, bed = pickd === 'own' ? own : pickd ? path.join(HERE, 'music', pickd === 'look' ? look.music + '.ogg' : pickd) : null;
+  const total = plan.total / FPS, raw = [path.join(TMP, 'reel-voice.wav')], names = ['Voice.wav'], pickd = $('music').value, bed = look.bed === null ? null : pickd === 'own' ? own : pickd ? path.join(HERE, 'music', pickd === 'look' ? look.music + '.ogg' : pickd) : null;
   say('Mixing the sound', null); await voiceTrack(plan, raw[0]);
   if (bed) {
     const long = Math.max(8, (await sound(bed))), n = Math.min(40, Math.ceil((total + 2) / (long - 1.5))), dips = rows.filter((r, i) => i && (r.style === 'stage' || r.style === 'card') && !r.under).map(r => r.words[r.key].s).filter(t => t > 2);
     const loop = Array.from({ length: n - 1 }, (_, i) => `[${i ? 'x' + i : 'm0'}][m${i + 1}]acrossfade=d=1.5[x${i + 1}]`), gate = dips.length ? `volume='1-0.92*min(1,${dips.map(t => `max(0,min(1,(t-${(t - 0.42).toFixed(2)})/0.12))*lt(t,${(t - 0.02).toFixed(2)})`).join('+')})':eval=frame,` : '', file = path.join(TMP, 'reel-music.wav');
-    await run(tools.ffmpeg, ['-v', 'error', '-y', ...Array.from({ length: n }, () => ['-i', bed]).flat(), '-i', raw[0], '-filter_complex', [...Array.from({ length: n }, (_, i) => `[${i}:a:0]aresample=48000,aformat=channel_layouts=stereo[m${i}]`), ...loop, `[${n > 1 ? 'x' + (n - 1) : 'm0'}]${pickd === 'own' ? 'loudnorm=I=-16:TP=-1.5,aresample=48000,' : ''}volume=-5dB,${gate}aformat=sample_fmts=fltp:channel_layouts=stereo[l]`, `[${n}:a]aformat=sample_fmts=fltp:channel_layouts=stereo[v]`, `[l][v]sidechaincompress=threshold=0.015:ratio=2.3:attack=25:release=450,afade=d=0.15,afade=t=out:st=${Math.max(0, total - 1.4)}:d=1.4,apad[o]`].join(';'), '-map', '[o]', ...endAt(plan), file]); raw.push(file); names.push('Music.wav');
+    await run(tools.ffmpeg, ['-v', 'error', '-y', ...Array.from({ length: n }, () => ['-i', bed]).flat(), '-i', raw[0], '-filter_complex', [...Array.from({ length: n }, (_, i) => `[${i}:a:0]aresample=48000,aformat=channel_layouts=stereo[m${i}]`), ...loop, `[${n > 1 ? 'x' + (n - 1) : 'm0'}]${pickd === 'own' ? 'loudnorm=I=-16:TP=-1.5,aresample=48000,' : ''}volume=${-5 + (look.bed || 0)}dB,${gate}aformat=sample_fmts=fltp:channel_layouts=stereo[l]`, `[${n}:a]aformat=sample_fmts=fltp:channel_layouts=stereo[v]`, `[l][v]sidechaincompress=threshold=0.015:ratio=2.3:attack=25:release=450,afade=d=0.15,afade=t=out:st=${Math.max(0, total - 1.4)}:d=1.4,apad[o]`].join(';'), '-map', '[o]', ...endAt(plan), file]); raw.push(file); names.push('Music.wav');
   }
-  const hits = $('effects').checked ? Director.sounds(rows, look, { joins: plan.joins.map(j => j.cut / FPS), cuts: plan.shots.slice(1).filter(s => !s.hold).map(s => s.from / FPS), end }) : [], [heard] = await hitTrack(plan, hits, path.join(TMP, 'reel-sounds.wav')); if (heard) { raw.push(heard); names.push('Sounds.wav'); }
+  const hits = $('effects').checked && !look.silent ? Director.sounds(rows, look, { joins: plan.joins.map(j => j.cut / FPS), cuts: plan.shots.slice(1).filter(s => !s.hold).map(s => s.from / FPS), end }) : [], [heard] = await hitTrack(plan, hits, path.join(TMP, 'reel-sounds.wav')); if (heard) { raw.push(heard); names.push('Sounds.wav'); }
   let loud = -16; await run(tools.ffmpeg, ['-v', 'error', ...raw.flatMap(f => ['-i', f]), '-filter_complex', `${raw.map((_, i) => `[${i}:a]`).join('')}amix=inputs=${raw.length}:normalize=0,ebur128=metadata=1,ametadata=print:key=lavfi.r128.I:file=-`, '-f', 'null', os.devNull], l => { const m = /r128\.I=(-?[\d.]+)/.exec(l); if (m) loud = +m[1]; });
   const gain = Math.max(-8, Math.min(8, -14 - loud)), out = []; // about as loud as the apps play videos, with the same balance on the timeline
   for (const [i, f] of raw.entries()) { const o = path.join(f === heard ? TMP : dir, names[i]); await run(tools.ffmpeg, ['-v', 'error', '-y', '-i', f, '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.84:level=disabled`, '-ar', '48000', o]); out.push(o); }
@@ -261,19 +263,19 @@ async function make() {
   Object.assign(made, { shots, layers, sounds: sounds.layers, video: done.out }); $('result').src = 'file:///' + done.small.replace(/\\/g, '/'); $('result').hidden = false; $('preview').hidden = true; $('add').hidden = false;
   const unused = media.filter(m => !rows.some(r => r.graphic && r.graphic.media === m)).length, note = clips.map(c => c.note).find(Boolean);
   const where = await placed(wherever() === 'here');
-  say(`Done: ${(plan.total / FPS).toFixed(1)} seconds, ${shots.length} shots. ${where}${told()}${scriptNote}${$('behind').checked && note ? ' No person was found, so all words are in front.' : ''}${unused ? ` ${unused} of your pictures did not fit.` : ''}`);
-  $('result').play().catch(() => {});
+  say(`Done: ${(plan.total / FPS).toFixed(1)} seconds, ${shots.length} shots. ${where}${told()}${scriptNote}${Feedback.note()}${$('behind').checked && note ? ' No person was found, so all words are in front.' : ''}${unused ? ` ${unused} of your pictures did not fit.` : ''}`);
+  $('result').play().catch(() => {}); Feedback.shown();
 }
 const told = () => whole(words, end === undefined ? plan.total / FPS : end);
 const press = work => busy(async () => { working = true; try { await work(); } finally { working = false; } });
-$('plan').onclick = () => press(async () => { stillPicture(); words = null; await prepare(); arrange(); tab('list'); say(`${rows.length} phrases planned, ${(plan.total / FPS).toFixed(1)} seconds.${told()}${scriptNote} Click a time to see it on your video, change what you like, then press Make and place on timeline.`); });
+$('plan').onclick = () => press(async () => { stillPicture(); words = null; await prepare(); arrange(); tab('list'); say(`${rows.length} phrases planned, ${(plan.total / FPS).toFixed(1)} seconds.${told()}${scriptNote}${Feedback.note()} Click a time to see it on your video, change what you like, then press Make and place on timeline.`); });
 $('make').onclick = () => press(make);
 $('add').onclick = () => busy(async () => say(await placed(wherever() === 'here')));
 
 $('for-live').hidden = JSON.parse(window.__adobe_cep__.getHostEnvironment()).appName !== 'AEFT';
 
 // ---------- tabs ----------
-const TABS = ['words', 'styles', 'reference', 'extras', 'list'];
+const TABS = ['words', 'styles', 'reference', 'extras', 'list', 'feedback'];
 function tab(name, focus) { TABS.forEach(n => { const on = n === name, b = $('tab-' + n); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(n).hidden = !on; if (on && focus) b.focus(); }); }
 TABS.forEach((n, i) => { $('tab-' + n).onclick = () => tab(n); $('tab-' + n).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) tab(TABS[(i + (d < 0 ? TABS.length - 1 : d)) % TABS.length], true); }; });
 
@@ -281,3 +283,4 @@ let tiles = [];
 Render.loadFonts().then(() => { References.load(); tiles = wall(LOOKS.map(l => l.name), (i, g, W, H, sec) => drawDemo(coloured(LOOKS[i]), g, W, H, sec), choose, [180, 320]); References.ready(); choose(Math.max(0, LOOKS.findIndex(l => l.name === kept.look))); requestAnimationFrame(frame); });
 $('tint').checked = kept.tint !== false; if (kept.brand.logo) loadLogo(kept.brand.logo).catch(() => loadLogo('')).then(() => { if (tiles.length) recolour(); else dye = inked(); }); // the file may have been moved
 listClips(); listRows();
+Feedback.shown();

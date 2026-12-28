@@ -78,7 +78,7 @@ function moves(plan, s, i, f) {
 }
 function shotSource(s, n, W, H, still, from = s.at) {
   const c = clips[s.clip], fix = (c.fixes.find(x => s.at + s.span / 2 < x.to) || c.fixes[c.fixes.length - 1]).fix, look = Grade.LOOKS.find(l => l.name === s.look), cube = `auto-${n}${still ? 's' : ''}.cube`;
-  fs.writeFileSync(path.join(TMP, cube), Grade.cube(Grade.grader(fix, look, made.plan.template.strength)));
+  fs.writeFileSync(path.join(TMP, cube), Grade.cube(Grade.grader(plan.template.bright ? Object.assign({}, fix, { gamma: fix.gamma * 0.86 ** plan.template.bright }) : fix, look, plan.template.strength)));
   const smooth = c.photo || still || s.span >= s.frames / FPS * 0.95 ? 1 : 2; // slow motion: blend in-between frames
   const at = (v, size, out) => `min(max(${v.toFixed(4)}*${size}-${out}/2\\,0)\\,${size}-${out})`; // keep the subject inside the new shape
   const vf = `${c.hdr}scale=${W}:${H}:force_original_aspect_ratio=increase:in_color_matrix=${c.matrix},format=gbrp,crop=${W}:${H}:${at(s.x, 'iw', 'ow')}:${at(s.y, 'ih', 'oh')},${c.photo ? '' : smooth > 1 ? `framerate=fps=${FPS * 2}:interp_start=0:interp_end=255:scene=100,` : `fps=${FPS},`}format=gbrp16le,lut3d=${cube}`;

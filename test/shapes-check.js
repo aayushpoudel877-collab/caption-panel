@@ -2,7 +2,7 @@
 if (!process.execArgv.includes('--expose-internals')) process.exit(require('child_process').spawnSync(process.execPath, ['--expose-internals', __filename], { stdio: 'inherit' }).status); // for es3.js
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const { open, mask, clip, REFUSED, USED } = require('./fake-ae.js'), { premiere } = require('./fake-host.js'), { Shapes } = require('../shapes-list.js'), { Looks } = require('../looks-gl.js');
-const file = path.join(os.tmpdir(), 'cp-look-check.json'), ok = r => { const [s, ...t] = r.split('\n'); assert.strictEqual(s, 'OK', decodeURIComponent(t.join('\n'))); return t.join('\n'); };
+const file = path.join(os.tmpdir(), `cp-look-check-${process.pid}.json`), ok = r => { const [s, ...t] = r.split('\n'); assert.strictEqual(s, 'OK', decodeURIComponent(t.join('\n'))); return t.join('\n'); };
 const near = (a, b) => Array.isArray(b) ? b.slice(0, 2).every((x, i) => near(a[i], x)) : Math.abs(a - b) <= 0.02 + Math.abs(b) * 1e-3;
 
 // A drawing: a scaled, turned rectangle in a parent, a circle, a pen path, a text and a mask on a picture

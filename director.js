@@ -212,12 +212,12 @@
   // Which phrases bring an animation, and which one: what the words are about first, a quiet one that goes with anything when nothing has moved for a while. how: 'full', 'few' or 'none'
   const SOFT = ['beams', 'dust', 'wave', 'rays'], crowded = g => !!g && g.kind !== 'icons', near = (rows, r) => rows.some(o => crowded(o.graphic) && o.start < r.start + 1.5 && r.start < o.start + LEAST[o.graphic.kind] + 0.2);
   function cast(rows, look, how) {
-    const { TOPIC, CALM } = root.Motion, gone = []; let last = -99, turn = 0; if (how === 'none') return rows;
+    const { TOPIC, CALM } = root.Motion, gone = [], rare = 0.62 ** (look.alive || 0); let last = -99, turn = 0; if (how === 'none' || look.alive <= -1.9) return rows; // alive: more or fewer, from the user's feedback
     const quiet = list => { for (let k = 0; k < list.length; k++) { const m = list[turn++ % list.length]; if (!gone.slice(-2).includes(m)) return m; } return list[0]; };
     rows.forEach((r, i) => {
       const calm = worn(look, r).calm || CALM, a = r.about, big = r.style === 'behind' || r.style === 'stage', since = r.start - last, few = how === 'few'; if (near(rows, r)) return;
       let kind = a.up ? 'grow' : a.down ? 'fall' : a.bad && !a.icon ? 'alarm' : TOPIC[a.icon]; if (gone.slice(-2).includes(kind)) kind = null; if (!kind && !i) kind = quiet(calm);
-      if (kind ? i && since < (few ? 10 : 4.4) : few || since < 7.5) return; if (!kind) kind = quiet(calm);
+      if (kind ? i && since < (few ? 10 : 4.4) * rare : few || since < 7.5 * rare) return; if (!kind) kind = quiet(calm);
       if (big && !SOFT.includes(kind)) kind = quiet(SOFT); // a big word needs the room behind the person
       if (r.graphic && !SOFT.includes(kind)) { if (/^brand:/.test(r.graphic.icon)) kind = quiet(SOFT); else r.graphic = null; } // the animation says it better than the small icon
       r.motion = kind; gone.push(kind); last = r.start;
@@ -300,7 +300,8 @@
       else if (g.kind === 'top') { hit('whoosh', g.from); if (g.act === 'search') hit('type', g.from + 0.5); else if (g.act === 'warn') hit('hit', g.from + 0.14); else if (g.act === 'note' || g.act === 'chat') hit('ding', g.from + 0.16); else hit('click', g.from + 0.3); }
       else if (g.kind === 'cta') { hit('pop', g.from); hit('click', g.from + 0.75); }
     });
-    joins.forEach(j => hit(look.cutHit || 'whoosh', j, -1)); if (look.cutHit) cuts.forEach(c => hit(look.cutHit, c, -4)); // a reference with a sound on its cuts if (end) { hit('swipe', end); hit('end', end + 0.5); }
+    joins.forEach(j => hit(look.cutHit || 'whoosh', j, -1)); if (look.cutHit) cuts.forEach(c => hit(look.cutHit, c, -4)); // a reference with a sound on its cuts
+    if (end) { hit('swipe', end); hit('end', end + 0.5); }
     return out.sort((a, b) => a.at - b.at);
   }
 

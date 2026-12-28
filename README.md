@@ -18,7 +18,7 @@ One panel with thirteen tabs, for both apps on Windows:
 
 The tabs at the top switch between them inside the same window. Your work in a tab stays as it was, and a blue dot shows a tab that is still working.
 
-Everything runs on your computer. There is no account, no limit and no AI assistant: rules in the code choose the cuts, words, graphics and sounds. Two jobs use a small model on your PC. One finds the person in a picture, and you can switch **Behind the person** off. The other listens to speech, and you can use **Fit my script to the voice, no AI** instead. The internet is only needed for the install, for a speech model you did not download then, for the first use of the pet and product finder (44 MB), and when you press a search button in **Sounds and Photos**. A search sends the words you typed to Openverse and Wikimedia Commons. Your videos, sounds and transcripts stay on your PC.
+Everything runs on your computer. There is no account, no limit and no AI assistant: rules in the code choose the cuts, words, graphics and sounds. Three jobs use a small model on your PC. One reads your notes in the **Feedback** tab and learns what you like, and you can switch the learning off. One finds the person in a picture, and you can switch **Behind the person** off. The other listens to speech, and you can use **Fit my script to the voice, no AI** instead. The internet is only needed for the install, for a speech model you did not download then, for the first use of the pet and product finder (44 MB), and when you press a search button in **Sounds and Photos**. A search sends the words you typed to Openverse and Wikimedia Commons. Your videos, sounds and transcripts stay on your PC.
 
 ![Reel Editor](docs/reel.png)
 ![The Caption Panel](docs/captions.png)
@@ -35,7 +35,7 @@ Everything runs on your computer. There is no account, no limit and no AI assist
 ![Colour Grade](docs/grade.png)
 ![Toolbox](docs/tools.png)
 
-> **Status:** every tab was tested against stand-ins for both apps. Most of what the panel does in After Effects was also repeated in the real After Effects 2025, by script, with version 1.2.0. Tested only on the stand-ins: the single window with tabs, placing an edit in separate layers, the logo colours in the Reel Editor and the mixes (1.3.0), and the reference styles, words as text layers and Picture graphics (1.4.0). In the real Premiere Pro, only the Reel Editor of version 1.1.0 has been used so far. Try it on a copy of a project first, and use Undo if something looks wrong.
+> **Status:** every tab was tested against stand-ins for both apps. Most of what the panel does in After Effects was also repeated in the real After Effects 2025, by script, with version 1.2.0. Tested only on the stand-ins: the single window with tabs, placing an edit in separate layers, the logo colours in the Reel Editor and the mixes (1.3.0), and the reference styles, words as text layers and Picture graphics (1.4.0), and the Feedback tab (1.5.0). In the real Premiere Pro, only the Reel Editor of version 1.1.0 has been used so far. Try it on a copy of a project first, and use Undo if something looks wrong.
 
 ## Install
 
@@ -143,6 +143,23 @@ Press **Add your logo** under the preview and choose a picture of it (PNG, JPG, 
 5. Add your own video and transcript, then press **Make and place on timeline** as usual.
 
 It copies the way a video is edited, never its pictures, words or sound. It picks the closest font and effects the panel has, so a special effect becomes a similar one. Cards and icons come from the panel's nearest style. If a hit or whoosh is heard on the cuts, similar sounds are added from the panel's library. If the sounds can't be told apart from the voice and music, the panel chooses the usual ones.
+
+### Give feedback and let it learn
+
+1. Plan or make a reel, then open the **Feedback** tab.
+2. Write what should be different, in English, Neplish or Nepali. Put each wish on its own line or after a comma: `captions bigger, music sano gara, cuts faster, at 0:12 no icon, change Vsa to Visa`.
+3. Read the list under it. It shows what each wish was understood as. If one is wrong, or says **What does this mean?**, choose the right meaning. The panel remembers that phrase.
+4. Press **Re-edit and place on timeline**, or **Show it in the preview first**. The new version is placed next to the earlier one, so you can compare them and delete the one you don't want. **Undo last feedback** goes back a step.
+5. Press **I like this reel** when it is right.
+
+You can change the size, height and number of words, the speed of the cuts, zooms, effects on cuts, big words, icons, animations, music, sound effects, the colour look, brightness, pauses, the last card, the colour of the key words and the style. Icons, animations and big words can also be changed at one moment.
+
+Two small neural networks do the work, and both run and learn on your PC. One reads your notes. The other learns which settings you end up with, and looks at the language, speech speed, length, shape and style of the video. Your next reel then starts from what it learned, and the panel says so. One reel moves it part of the way, and a few similar reels move it most of the way.
+
+- It learns from your feedback, not from watching the video. It can't tell by itself whether a reel is good.
+- It can't make a reel a set number of seconds long. The length follows what you say.
+- Switch off **Start new reels from what it learned** to begin from the plain style. **Forget what it learned** deletes everything.
+- If you use **My open timeline**, delete or mute the earlier version, or you will hear the voice twice.
 
 ### Change the words in After Effects
 
@@ -553,6 +570,7 @@ node test/check.js                                    # logic, data and host scr
 node test/shapes-check.js                             # every shape look and cutout, built in a stand-in for After Effects
 node test/reference-check.js                          # reference styles and Picture graphics, on drawn videos and both stand-ins
 node test/tools-check.js                              # the Toolbox, in stand-ins for both apps
+node test/taste-check.js                              # the Feedback tab: notes it has never seen, and what it learns from a few reels
 npx electron test/transitions-check.js                # every transition, drawn
 npx electron test/reel-check.js                       # every kind of moment and animation in all Reel Editor styles and mixes; PART=0/3, 1/3 and 2/3 share it out
 npx electron test/shell.js PPRO video.mp4 out         # the Captions tab outside Adobe (or AEFT)

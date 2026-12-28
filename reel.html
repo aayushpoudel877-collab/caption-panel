@@ -31,6 +31,7 @@
       <button role="tab" id="tab-reference" aria-controls="reference" aria-selected="false" tabindex="-1">Reference</button>
       <button role="tab" id="tab-extras" aria-controls="extras" aria-selected="false" tabindex="-1">Pictures and brand</button>
       <button role="tab" id="tab-list" aria-controls="list" aria-selected="false" tabindex="-1">Plan</button>
+      <button role="tab" id="tab-feedback" aria-controls="feedback" aria-selected="false" tabindex="-1">Feedback</button>
     </div>
     <div id="words" role="tabpanel" aria-labelledby="tab-words" class="script">
       <label for="script">Paste what is said in the video, in the same order. Put stars around a word to make it the big one: this is *free*</label>
@@ -76,6 +77,28 @@
       <div id="brand" class="fields"></div>
     </div>
     <div id="list" role="tabpanel" aria-labelledby="tab-list" hidden></div>
+    <div id="feedback" role="tabpanel" aria-labelledby="tab-feedback" class="script" hidden>
+      <label for="note">What should be different? Write it your own way, in English, Neplish or Nepali. Put each wish on its own line or after a comma.</label>
+      <textarea id="note" rows="4" placeholder="captions bigger, music sano gara, at 0:12 no icon, change Vsa to Visa"></textarea>
+      <ul id="wishes" class="wishes" aria-live="polite" aria-label="What was understood"></ul>
+      <div class="row">
+        <button id="redo" class="main" disabled>Re-edit and place on timeline</button>
+        <button id="try" disabled>Show it in the preview first</button>
+        <button id="undo" hidden>Undo last feedback</button>
+      </div>
+      <div class="row">
+        <button id="like">I like this reel</button>
+        <span id="like-note">Teaches the panel to start your next reels this way.</span>
+      </div>
+      <h2>Changed in this reel</h2>
+      <p id="tuned"></p>
+      <h2>What it has learned</h2>
+      <p id="learned"></p>
+      <div class="row">
+        <label><input type="checkbox" id="learn" checked> Start new reels from what it learned</label>
+        <button id="unlearn">Forget what it learned</button>
+      </div>
+    </div>
   </section>
 </main>
 <footer id="options">
@@ -113,6 +136,8 @@
 <script src="reel-list.js"></script>
 <script src="reel-more.js"></script>
 <script src="reference-core.js"></script>
+<script src="taste.js"></script>
+<script src="feedback.js"></script>
 <script src="reel.js"></script>
 <script src="reference.js"></script>
 </body>
