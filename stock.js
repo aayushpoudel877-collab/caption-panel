@@ -29,7 +29,7 @@ const Clips = (() => {
     if (item.own ? !item.still : !item.photo) {
       if (!item.own) await Online.film(item); const src = item.own || C.file(item.files, W, H).url; if (!item.own && !/^https:\/\//.test(src)) throw new Error('This clip has no safe address.');
       const long = item.length || (item.own ? (await facts(item.own)).len : 0), skip = item.own || !long ? 0 : Math.max(0, Math.min(3, (long - x.need) / 3));
-      input = [...(item.own ? [] : ['-user_agent', Online.AGENT, '-rw_timeout', '25000000']), '-ss', skip.toFixed(2), '-t', (x.need + 0.5).toFixed(2), '-i', src]; const f = item.own ? await facts(item.own) : null, big = Math.max(W, H);
+      input = [...(item.own ? [] : ['-user_agent', Online.agent(src), '-rw_timeout', '25000000']), '-ss', skip.toFixed(2), '-t', (x.need + 0.5).toFixed(2), '-i', src]; const f = item.own ? await facts(item.own) : null, big = Math.max(W, H);
       vf = `${f ? f.hdr : ''}scale='min(iw,${big * 2})':-2,scale=w='if(gt(a,${W / H}),-2,${W})':h='if(gt(a,${W / H}),${H},-2)':flags=lanczos,setsar=1,fps=${FPS},tpad=stop_mode=clone:stop_duration=${x.need.toFixed(2)}`;
     } else { // a photo: a slow move over it
       const from = item.own || path.join(TMP, 'stock-photo-' + Date.now() + (/\.(jpe?g|png|webp)$/i.exec(new URL(item.files[0].url).pathname) || ['.jpg'])[0]); if (!item.own) fs.writeFileSync(from, await Online.get(item.files[0].url, 6e7)); input = ['-loop', '1', '-framerate', String(FPS), '-t', (x.need + 0.5).toFixed(2), '-i', from];

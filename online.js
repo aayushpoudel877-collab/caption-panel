@@ -1,7 +1,8 @@
 // Free photos, sounds and videos from the internet. Openverse, Wikimedia Commons and Dareful need no account; Pexels and Pixabay need the user's own free key. Openverse answers about ten searches a day.
 // Only the words you search for are sent. Works in the panels and, for the checks, in Node.
 (function (root) {
-  const AGENT = 'caption-panel/1.6', wait = ms => new Promise(ok => setTimeout(ok, ms));
+  // Wikimedia asks programs for a contact and slows down those without one. Only its own sites get the link
+  const agent = url => 'caption-panel/1.6' + (/(^|\.)wikimedia\.org$/.test(new URL(url).hostname) ? ' (https://github.com/aayushpoudel877-collab/caption-panel)' : ''), wait = ms => new Promise(ok => setTimeout(ok, ms));
   const plain = html => String(html || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&#0?39;|&quot;/g, "'").replace(/\s+/g, ' ').trim();
   const nice = title => plain(title).replace(/^File:/, '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ').slice(0, 80);
   // Reads an address. Web addresses only, at most five steps further, and never more than `limit` bytes.
@@ -9,7 +10,7 @@
     return new Promise((ok, no) => {
       const u = new URL(address); if (!/^https?:$/.test(u.protocol)) return no(new Error('That is not a web address.'));
       const away = () => no(new Error('No answer from the internet. Check your connection, then try again.'));
-      const q = require(u.protocol.slice(0, -1)).get(u, { headers: Object.assign({ 'User-Agent': AGENT }, more), timeout: 20000 }, r => {
+      const q = require(u.protocol.slice(0, -1)).get(u, { headers: Object.assign({ 'User-Agent': agent(u) }, more), timeout: 20000 }, r => {
         if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) { r.resume(); return steps ? ok(get(new URL(r.headers.location, u).href, limit, steps - 1, onPart)) : away(); }
         const list = [], all = +r.headers['content-length'] || 0; let n = 0;
         r.on('data', d => { n += d.length; if (n > limit) { q.destroy(); return no(new Error('That file is too large.')); } list.push(d); if (onPart && all) onPart(n / all); });
@@ -88,6 +89,6 @@
   }
   // The address of the film itself, for sites that show it on a page
   async function film(x) { if (!x.page) return x; const m = /<a[^>]*href="(https:\/\/stream\.mux\.com\/[\w]+\.m3u8)"[^>]*\bdownload\b/.exec(String(await api.get(x.page, 9e6))); if (!m) throw new Error('This clip has no download.'); x.files = [{ url: m[1], w: 1920, h: 1080 }]; delete x.page; return x; }
-  const api = { SITES, VIDEOS, AGENT, get, search, videos, film };
+  const api = { SITES, VIDEOS, agent, get, search, videos, film };
   root.Online = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
