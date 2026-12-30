@@ -49,14 +49,14 @@ function showColours() {
   Object.entries(COLOURS).filter(([k]) => LOOKS[now][k] && (!look.mix || k === 'a' || k === 'b')).forEach(([k, name]) => { const n = el('input', { type: 'color', value: look[k] }); n.oninput = () => { kept.colours[look.name] = Object.assign({}, kept.colours[look.name], { [k]: n.value }); keep(); look = worn(now); stillPicture(); if (plan) remake(); }; box.append(el('label', {}, name, n)); });
   if (kept.colours[look.name]) box.append(el('button', { textContent: 'Undo colours', onclick: () => { delete kept.colours[look.name]; choose(now); } }));
 }
-function forget() { Feedback.fresh(); words = plan = show = small = null; rows = []; wishes.clear(); at = -1; stillPicture(); listRows(); } // the video or the transcript changed
+function forget() { Feedback.fresh(); Clips.forgotten(); words = plan = show = small = null; rows = []; wishes.clear(); at = -1; stillPicture(); listRows(); } // the video or the transcript changed
 function listClips() { $('have').textContent = clips.length ? clips.map(c => path.basename(c.file)).join(', ') : 'No video yet'; $('pick').textContent = clips.length ? 'Change raw video' : 'Add raw video'; }
 const VIDEOS = 'Videos:*.mp4;*.mov;*.m4v;*.mkv;*.avi;*.webm;*.mts,All files:*.*';
 function use(files) { if (!files.length) return; clips.forEach(c => c.body && c.body.close()); clips = [...new Set(files)].map(file => ({ file })); forget(); listClips(); }
 $('pick').onclick = () => busy(async () => use(await ask('Choose your raw video. Several files are joined in this order.', VIDEOS, true)));
 $('mine').onclick = () => busy(async () => { const files = (await host('cpFootage()')).split('\n').slice(1).map(l => decodeURIComponent(l.split('\t')[1])); if (!files.length) throw new Error('No video clips on this timeline.'); use(files.reverse()); });
 $('open').onclick = () => busy(async () => { const [f] = await ask('Choose the transcript', 'Text and subtitles:*.txt;*.srt;*.vtt,All files:*.*', false); if (f) { $('script').value = Script.spoken(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); $('script').oninput(); } });
-$('script').value = localStorage.getItem('script') || ''; $('script').oninput = () => { localStorage.setItem('script', $('script').value); if (words) forget(); };
+$('script').value = localStorage.getItem('script') || ''; $('script').oninput = () => { localStorage.setItem('script', $('script').value); if (clips.some(c => c.said)) { clips = []; listClips(); forget(); } else if (words) forget(); }; // a reel from text belongs to its text
 $('model').onchange = () => { $('spoken').hidden = $('model').value === 'none'; if (words) forget(); }; $('language').onchange = () => { if (words) forget(); };
 $('shape').onchange = () => { const { W, H } = size(); $('preview').width = Math.round(960 * Math.min(1, W / H)); $('preview').height = Math.round($('preview').width * H / W); if (words) arrange(); };
 $('motion').value = kept.motion || 'full'; $('motion').addEventListener('change', () => { kept.motion = $('motion').value; keep(); });
@@ -104,7 +104,13 @@ async function findBody(c) { // a quick look at the whole clip, twice a second
   c.body = await tryPerson(() => findPerson([{ n: c.looks, args: (w, h) => ['-i', c.file, '-filter_complex', `[0:v:0]${c.hdr}fps=${LOOKS_PER_SECOND},scale=${w}:${h}:in_color_matrix=${c.matrix},setsar=1,tpad=stop_mode=clone:stop=-1[p]`] }], c.w, c.h, c.looks, undefined, { grid: 384 }));
   c.seat = c.body ? heads(c) : null; c.note = personNote; c.looked = true;
 }
-const NOBODY = { x: 0.5, top: 0.2, chin: 0.42 }, people = () => $('behind').checked && clips.every(c => c.body);
+// The same for the many short clips of a reel from text, in one go. Each picture is put in a square, so that all have one size
+async function findBodies() {
+  const list = clips.filter(c => !c.looked); if (!list.length) return; list.forEach(c => { c.looks = Math.max(1, Math.floor(c.len * LOOKS_PER_SECOND)); }); const total = list.reduce((n, c) => n + c.looks, 0);
+  const all = await tryPerson(() => findPerson(list.map(c => ({ n: c.looks, args: (w, h) => ['-i', c.file, '-filter_complex', `[0:v:0]${c.hdr}fps=${LOOKS_PER_SECOND},scale=${w}:${h}:force_original_aspect_ratio=decrease:in_color_matrix=${c.matrix},setsar=1,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2,tpad=stop_mode=clone:stop=-1[p]`] })), 1080, 1080, total, undefined, { grid: 384 })); let base = 0;
+  list.forEach(c => { const from = base; base += c.looks; c.looked = true; c.note = ''; c.body = c.seat = null; if (!all) return; const k = Math.min(1 / c.w, 1 / c.h); c.body = { close() {}, cut: f => { const m = all.cut(from + f), w = m.width * c.w * k, h = m.height * c.h * k, o = canvas(Math.round(w), Math.round(h)); o.getContext('2d').drawImage(m, (m.width - w) / 2, (m.height - h) / 2, w, h, 0, 0, o.width, o.height); return o; } }; const s = heads(c); if (s.list.length) c.seat = s; else c.body = null; });
+}
+const NOBODY = { x: 0.5, top: 0.2, chin: 0.42 }, people = () => $('behind').checked && (clips.every(c => c.body) || clips.some(c => c.said)); // a reel from text: big words and animations also go into clips without a person
 const windowOf = (c, s) => { const { W, H } = size(), k = Math.max(W / c.w, H / c.h), w = W / (c.w * k), h = H / (c.h * k), put = (v, n) => Math.max(0, Math.min(1 - n, v - n / 2)); return { x: put(s.x, w), y: put(s.y, h), w, h }; }; // the part of the raw picture that is used
 const shotAt = t => { const F = Math.max(0, Math.min(plan.total - 1, Math.floor(t * FPS + 1e-6))), i = plan.shots.findIndex(s => F < s.from + s.frames), s = plan.shots[i], f = F - s.from; return { s, i, f, c: clips[s.clip], raw: s.at + s.map[f] * s.span }; };
 function seat(t) { // where the head is in the finished frame
@@ -119,10 +125,11 @@ function person(g, W, H, t) { // the person as seen in the quick look, in the fi
 // ---------- the plan ----------
 async function prepare() {
   if (!clips.length) throw new Error('Add your raw video first.');
-  if ($('model').value === 'none' && !Script.spoken($('script').value)) { tab('words'); throw new Error('Paste the transcript first, or set Word timing to one of the Listen choices.'); }
+  if (!clips.some(c => c.said) && $('model').value === 'none' && !Script.spoken($('script').value)) { tab('words'); throw new Error('Paste the transcript first, or set Word timing to one of the Listen choices.'); }
   for (let i = 0; i < clips.length; i++) await study(clips[i], clips.length > 1 ? `Watching clip ${i + 1} of ${clips.length}` : 'Watching your video');
   if (!clips.some(c => c.sound)) throw new Error('This video has no sound, so the transcript cannot be put on it.');
-  if ($('behind').checked) for (const c of clips) if (!c.looked) await findBody(c);
+  if ($('behind').checked) { if (clips.some(c => c.said)) await findBodies(); else for (const c of clips) if (!c.looked) await findBody(c); }
+  if (clips.some(c => c.said)) { let id = 0; words = clips.flatMap((c, clip) => c.said.map(w => Object.assign({}, w, { clip, id: id++ }))); return; }
   words = (await readWords()).filter(w => w.t.replace(Script.EMOJI, '')).map((w, id) => Object.assign({}, w, { id }));
 }
 function arrange() { // shots, phrases and graphics for the chosen style
@@ -257,13 +264,13 @@ async function sound(file) { let n = 0; await run(tools.ffmpeg.replace(/ffmpeg(\
 
 async function make() {
   await ready(); if (!words) { await prepare(); arrange(); }
-  const [app, project] = (await host('cpHome()')).split('\t').map(decodeURIComponent), { W, H } = size(), info = { W, H, rate: '30/1', fps: FPS, project, app }, name = stampName(look.name), dir = path.join(outFolder(info, 'Reel Editor'), name); fs.mkdirSync(dir);
+  const [app, project] = (await host('cpHome()')).split('\t').map(decodeURIComponent), { W, H } = size(), info = { W, H, rate: '30/1', fps: FPS, project, app }, name = stampName(look.name), dir = path.join(outFolder(info, 'Reel Editor'), name); fs.mkdirSync(dir); const owed = Clips.credits(dir);
   made = { plan, info, name, dir }; $('result').hidden = true; $('preview').hidden = false; plan.after = g => Reel.shade(g, W, H, look);
   const shots = await draw(info, plan, dir), layers = (await overlays(info, plan, dir)).concat(await moments(info, dir, shots)).filter(l => l.clips.length), sounds = await score(dir), done = await finish(info, plan, dir, shots, layers.map(l => l.clips), sounds.files, 'limit=0.84:level=disabled');
   Object.assign(made, { shots, layers, sounds: sounds.layers, video: done.out }); $('result').src = 'file:///' + done.small.replace(/\\/g, '/'); $('result').hidden = false; $('preview').hidden = true; $('add').hidden = false;
   const unused = media.filter(m => !rows.some(r => r.graphic && r.graphic.media === m)).length, note = clips.map(c => c.note).find(Boolean);
   const where = await placed(wherever() === 'here');
-  say(`Done: ${(plan.total / FPS).toFixed(1)} seconds, ${shots.length} shots. ${where}${told()}${scriptNote}${Feedback.note()}${$('behind').checked && note ? ' No person was found, so all words are in front.' : ''}${unused ? ` ${unused} of your pictures did not fit.` : ''}`);
+  say(`Done: ${(plan.total / FPS).toFixed(1)} seconds, ${shots.length} shots. ${where}${owed}${told()}${scriptNote}${Feedback.note()}${$('behind').checked && note ? ' No person was found, so all words are in front.' : ''}${unused ? ` ${unused} of your pictures did not fit.` : ''}`);
   $('result').play().catch(() => {}); Feedback.shown();
 }
 const told = () => whole(words, end === undefined ? plan.total / FPS : end);
@@ -275,7 +282,7 @@ $('add').onclick = () => busy(async () => say(await placed(wherever() === 'here'
 $('for-live').hidden = JSON.parse(window.__adobe_cep__.getHostEnvironment()).appName !== 'AEFT';
 
 // ---------- tabs ----------
-const TABS = ['words', 'styles', 'reference', 'extras', 'list', 'feedback'];
+const TABS = ['words', 'styles', 'reference', 'extras', 'clips-tab', 'list', 'feedback'];
 function tab(name, focus) { TABS.forEach(n => { const on = n === name, b = $('tab-' + n); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(n).hidden = !on; if (on && focus) b.focus(); }); }
 TABS.forEach((n, i) => { $('tab-' + n).onclick = () => tab(n); $('tab-' + n).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) tab(TABS[(i + (d < 0 ? TABS.length - 1 : d)) % TABS.length], true); }; });
 

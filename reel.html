@@ -30,6 +30,7 @@
       <button role="tab" id="tab-styles" aria-controls="styles" aria-selected="false" tabindex="-1">Style</button>
       <button role="tab" id="tab-reference" aria-controls="reference" aria-selected="false" tabindex="-1">Reference</button>
       <button role="tab" id="tab-extras" aria-controls="extras" aria-selected="false" tabindex="-1">Pictures and brand</button>
+      <button role="tab" id="tab-clips-tab" aria-controls="clips-tab" aria-selected="false" tabindex="-1">Clips</button>
       <button role="tab" id="tab-list" aria-controls="list" aria-selected="false" tabindex="-1">Plan</button>
       <button role="tab" id="tab-feedback" aria-controls="feedback" aria-selected="false" tabindex="-1">Feedback</button>
     </div>
@@ -75,6 +76,33 @@
       <h2>Your brand</h2>
       <p class="empty">Fill in what you want to show. The last card uses these, with the logo you add under the preview. They stay on this PC.</p>
       <div id="brand" class="fields"></div>
+    </div>
+    <div id="clips-tab" role="tabpanel" aria-labelledby="tab-clips-tab" class="script" hidden>
+      <h2>Make a reel from text only</h2>
+      <p class="empty">Write your text in Transcript. A voice reads it, and every part gets a clip from the internet. To choose what is shown, put it in square brackets before the sentence, in English: [airport at night] Your journey starts here.</p>
+      <div class="row">
+        <label>Voice <select id="stock-voice"><option value="auto">Automatic</option><option value="ne">Nepali</option><option value="woman">English, woman</option><option value="man">English, man</option><option value="own">My own recording</option></select></label>
+        <button id="stock-own" hidden>Choose your recording</button>
+        <label>Speed <select id="stock-slow"><option value="1.15">Slow</option><option value="1">Normal</option><option value="0.87">Fast</option></select></label>
+      </div>
+      <label for="orders">How should it be edited? You can leave this empty.</label>
+      <textarea id="orders" rows="2" placeholder="use the Neon cyber style, captions bigger, cuts faster, no animation"></textarea>
+      <div class="row">
+        <button id="text-make" class="main">Make it and place on timeline</button>
+        <button id="text-show">Show it in the preview first</button>
+      </div>
+      <h2>Add clips to my raw video</h2>
+      <div class="row">
+        <label>How many <select id="stock-every"><option value="12">A few</option><option value="7">Normal</option><option value="4.5">Many</option></select></label>
+        <button id="stock-over">Find clips for my video</button>
+      </div>
+      <h2 id="found-title" hidden>The clips</h2>
+      <ul id="found"></ul>
+      <h2>Where the clips come from</h2>
+      <p class="empty">Wikimedia Commons and Dareful work right away, but have few clips. For good results add a free key from Pexels or Pixabay. Your keys stay on this PC, and only the search words are sent.</p>
+      <div class="row"><label>Pexels key <input id="key-pexels" type="password" autocomplete="off" spellcheck="false"></label><button id="get-pexels">Get a free Pexels key</button></div>
+      <div class="row"><label>Pixabay key <input id="key-pixabay" type="password" autocomplete="off" spellcheck="false"></label><button id="get-pixabay">Get a free Pixabay key</button></div>
+      <label class="tick"><input type="checkbox" id="stock-photos" checked> Use a moving photo when no video is found</label>
     </div>
     <div id="list" role="tabpanel" aria-labelledby="tab-list" hidden></div>
     <div id="feedback" role="tabpanel" aria-labelledby="tab-feedback" class="script" hidden>
@@ -138,6 +166,9 @@
 <script src="reference-core.js"></script>
 <script src="taste.js"></script>
 <script src="feedback.js"></script>
+<script src="online.js"></script>
+<script src="stock-core.js"></script>
+<script src="stock.js"></script>
 <script src="reel.js"></script>
 <script src="reference.js"></script>
 </body>

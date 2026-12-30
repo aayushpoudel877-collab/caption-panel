@@ -69,6 +69,9 @@ const Feedback = (() => {
     for (let i = 0; i + a.length <= words.length; i++) { if (!a.every((x, k) => bare(words[i + k].t) === x)) continue; const old = words.slice(i, i + a.length), end = /[,.?!।]+$/.exec(old[old.length - 1].t); words.splice(i, a.length, ...b.map((t, k) => { const p = old[Math.min(k, old.length - 1)], share = b.length > old.length, s = old[0].s, z = old[old.length - 1].e; return Object.assign({}, p, { t: k === b.length - 1 && end && !/[,.?!।]$/.test(t) ? t + end[0] : t }, k ? { id: k < old.length ? p.id : ids++ } : {}, share ? { s: s + (z - s) * k / b.length, e: s + (z - s) * (k + 1) / b.length } : k === b.length - 1 ? { e: z } : {}); })); i += b.length - 1; n++; }
     return n;
   }
+  function tell(text) { // instructions that came with the text of a reel
+    if (!text.trim()) return ''; wishes_ = T.read(text, ready(), names()); const lost = wishes_.filter(o => o.unknown).map(o => `"${o.text}"`), r = use(); wishes_ = []; list(); return `${said(r)}${lost.length ? ` Not understood: ${lost.join(', ')}.` : ''}`;
+  }
   const need = async () => { if (!words) { await prepare(); arrange(); } if (timer) { clearTimeout(timer); if ($('note').value.trim() && !wishes_.length) understand(); } };
   const said = ({ done, missed }) => `${done.length ? `Changed: ${done.join('; ')}.` : 'Nothing was changed.'}${missed.length ? ` Not done: ${missed.join('; ')}.` : ''}`;
   $('try').onclick = () => press(async () => { await need(); say(`${said(use())} Press Make and place on timeline when it looks right.`); });
@@ -88,5 +91,5 @@ const Feedback = (() => {
   }
   $('learn').checked = store.use; $('learn').onchange = () => { store.use = $('learn').checked; save(); };
   let asked = 0; $('unlearn').onclick = () => { const b = $('unlearn'); if (Date.now() - asked > 5000) { asked = Date.now(); b.textContent = 'Press again to forget everything'; setTimeout(() => { b.textContent = 'Forget what it learned'; }, 5000); return; } store.examples = []; store.words = []; guess = undefined; net = null; asked = 0; save(); b.textContent = 'Forget what it learned'; show(); say('Forgotten. New reels start from the style as it is.'); };
-  return { tune: () => tune, fresh, begin, note, shown: show, show, understand, store };
+  return { tune: () => tune, fresh, begin, note, shown: show, show, understand, tell, store };
 })();

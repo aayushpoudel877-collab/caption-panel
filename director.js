@@ -128,7 +128,7 @@
   // Pictures the user added show when their name is said: "malta.jpg", "visa card 2.mp4"
   function picture(ws, media) {
     const b = ws.map(w => root.Captions.roman(bare(w.t)).toLowerCase());
-    for (const m of media) { const names = m.name.toLowerCase().replace(/\.[^.]+$/, '').split(/[^\p{L}\p{M}\p{N}]+/u).filter(x => x.length > 2 && !/^\d+$/.test(x)).map(x => root.Captions.roman(x)); const i = b.findIndex(x => x.length > 2 && names.some(n => x === n || n.length > 3 && x.startsWith(n) || x.length > 3 && n.startsWith(x))); if (i >= 0) return { m, at: i }; }
+    for (const m of media) { if (m.word !== undefined) { const i = ws.findIndex(w => w.id === m.word); if (i >= 0) return { m, at: i }; continue; } const names = m.name.toLowerCase().replace(/\.[^.]+$/, '').split(/[^\p{L}\p{M}\p{N}]+/u).filter(x => x.length > 2 && !/^\d+$/.test(x)).map(x => root.Captions.roman(x)); const i = b.findIndex(x => x.length > 2 && names.some(n => x === n || n.length > 3 && x.startsWith(n) || x.length > 3 && n.startsWith(x))); if (i >= 0) return { m, at: i }; }
     return null;
   }
 
@@ -182,7 +182,7 @@
       const k = key(r.words), a = about(r.words), t = r.start, next = rows[i + 1], one = r.words.length <= 2 || r.words[k.at].t.length <= 9, stay = (next ? next.start : r.end + 0.4) - t; Object.assign(r, { key: k.at, weight: k.weight, about: a, style: look.words || 'chest', graphic: null });
       const word = stem(bare(r.words[k.at].t)), fresh = !shown.has(word); if (!a.order && step && THEN.test(bare(r.words[0].t))) a.order = step + 1;
       const show = (kind, more = {}, at = 0) => { r.graphic = Object.assign({ kind, at }, more); last[kind] = t; if (kind !== 'icons') { busy = t; until = t + LEAST[kind] + 0.1; } prev = kind; };
-      let more; const pic = t >= until - 0.4 && picture(r.words, media.filter(m => !used.has(m.path) || media.length < 4)), room = t - busy;
+      let more; const pic = (t >= until - 0.4 || media.some(m => m.word !== undefined && r.words.some(w => w.id === m.word))) && picture(r.words, media.filter(m => !used.has(m.path) || media.length < 4)), room = t - busy;
       const run = listed(t) && things(rows, i), take = o => { o.taken = true; Object.assign(o, { key: key(o.words).at, about: about(o.words), weight: 0, style: 'none', graphic: null }); };
       const mine = icon(bare(r.words[k.at].t)); if (mine) { a.icon = mine; a.iconAt = k.at; }
       if (pic) { used.add(pic.m.path); show(a.place && menu.swap !== false ? 'swap' : menu.window !== false && (menu.roll === false || prev === 'roll') ? 'window' : 'roll', { media: pic.m }, pic.at); }
@@ -202,7 +202,7 @@
       else if (i && !g && k.weight < 1) r.style = look.clean && rows[i - 1].style !== 'none' ? 'none' : 'small'; // small words alone are not worth showing big, but two phrases in a row without words feel empty
     });
     // Pictures whose names are never said are spread over the phrases that have nothing else
-    const left = media.filter(m => !rows.some(r => r.graphic && r.graphic.media === m)), big = () => rows.filter(r => r.graphic && r.graphic.kind !== 'icons' || r.style === 'card' || r.style === 'stage' || r.style === 'behind');
+    const left = media.filter(m => m.word === undefined && !rows.some(r => r.graphic && r.graphic.media === m)), big = () => rows.filter(r => r.graphic && r.graphic.kind !== 'icons' || r.style === 'card' || r.style === 'stage' || r.style === 'behind');
     left.forEach((m, n) => {
       const want = total * (n + 0.8) / (left.length + 0.4), free = rows.filter((r, i) => i && (r.style === 'chest' || r.style === 'small') && (!r.graphic || r.graphic.kind === 'icons') && !big().some(o => o !== r && Math.abs(o.start - r.start) < 1.7));
       const r = free.sort((a, b) => Math.abs(a.start - want) - Math.abs(b.start - want))[0]; if (r) r.graphic = { kind: n % 2 && menu.window !== false || menu.roll === false ? 'window' : 'roll', at: 0, media: m };

@@ -18,7 +18,7 @@ One panel with thirteen tabs, for both apps on Windows:
 
 The tabs at the top switch between them inside the same window. Your work in a tab stays as it was, and a blue dot shows a tab that is still working.
 
-Everything runs on your computer. There is no account, no limit and no AI assistant: rules in the code choose the cuts, words, graphics and sounds. Three jobs use a small model on your PC. One reads your notes in the **Feedback** tab and learns what you like, and you can switch the learning off. One finds the person in a picture, and you can switch **Behind the person** off. The other listens to speech, and you can use **Fit my script to the voice, no AI** instead. The internet is only needed for the install, for a speech model you did not download then, for the first use of the pet and product finder (44 MB), and when you press a search button in **Sounds and Photos**. A search sends the words you typed to Openverse and Wikimedia Commons. Your videos, sounds and transcripts stay on your PC.
+Everything runs on your computer. There is no account, no limit and no AI assistant: rules in the code choose the cuts, words, graphics and sounds. Four jobs use a small model on your PC. One reads your text aloud when you make a reel from text only. One reads your notes in the **Feedback** tab and learns what you like, and you can switch the learning off. One finds the person in a picture, and you can switch **Behind the person** off. The other listens to speech, and you can use **Fit my script to the voice, no AI** instead. The internet is only needed for the install, for a speech model you did not download then, for the first use of the pet and product finder (44 MB), and when you press a search button in **Sounds and Photos**, and for finding clips and for the first use of a voice (63 MB) in the **Clips** tab of the Reel Editor. A search sends only the search words, to Openverse, Wikimedia Commons and Dareful, and to Pexels and Pixabay if you added a key. Your videos, sounds and transcripts stay on your PC.
 
 ![Reel Editor](docs/reel.png)
 ![The Caption Panel](docs/captions.png)
@@ -35,13 +35,13 @@ Everything runs on your computer. There is no account, no limit and no AI assist
 ![Colour Grade](docs/grade.png)
 ![Toolbox](docs/tools.png)
 
-> **Status:** every tab was tested against stand-ins for both apps. Most of what the panel does in After Effects was also repeated in the real After Effects 2025, by script, with version 1.2.0. Tested only on the stand-ins: the single window with tabs, placing an edit in separate layers, the logo colours in the Reel Editor and the mixes (1.3.0), and the reference styles, words as text layers and Picture graphics (1.4.0), and the Feedback tab (1.5.0). In the real Premiere Pro, only the Reel Editor of version 1.1.0 has been used so far. Try it on a copy of a project first, and use Undo if something looks wrong.
+> **Status:** every tab was tested against stand-ins for both apps. Most of what the panel does in After Effects was also repeated in the real After Effects 2025, by script, with version 1.2.0. Tested only on the stand-ins: the single window with tabs, placing an edit in separate layers, the logo colours in the Reel Editor and the mixes (1.3.0), and the reference styles, words as text layers and Picture graphics (1.4.0), the Feedback tab (1.5.0), and the Clips tab (1.6.0). The Pexels and Pixabay searches were checked only against the example answers in their documentation, because they need your own key. In the real Premiere Pro, only the Reel Editor of version 1.1.0 has been used so far. Try it on a copy of a project first, and use Undo if something looks wrong.
 
 ## Install
 
 You need Windows 10 or 11, and Premiere Pro or After Effects 2022 or newer.
 
-1. On this page press **Code**, then **Download ZIP**. The repository is private, so sign in to GitHub first.
+1. On this page press **Code**, then **Download ZIP**.
 2. Right-click the ZIP and choose **Extract All**. Don't run the installer from inside the ZIP.
 3. Close Premiere Pro and After Effects.
 4. Open the extracted folder and double-click **Install.bat**. If Windows shows a blue warning, press **More info**, then **Run anyway**.
@@ -124,6 +124,43 @@ This is what the panel does by itself:
 - It adds a button when you ask people to follow, comment, call or save.
 - It grades the colours, adds music that gets quieter under the voice, and gives cuts, big words and cards their own sound.
 - It ends with your name, contact lines and button, if you filled them in.
+
+### Make a reel from text only
+
+You need no video for this. A voice reads your text, and every part of it gets a clip from the internet.
+
+1. Save your project, then write your text in **Transcript**. Use Nepali letters for Nepali: the voices read Nepali in English letters wrongly, so the panel stops and tells you.
+2. To choose what is shown, put it in square brackets before the sentence, in English: `[airport at night] Your journey starts here.` Without it, the panel picks the search words from the sentence.
+3. In **Clips**, choose a **Voice**: Nepali, an English woman or man, or your own recording of the text. Your own voice sounds the most natural.
+4. Under **How should it be edited?** write what you want, like in the Feedback tab: `use the Neon cyber style, captions bigger, cuts faster, no animation`.
+5. Press **Make it and place on timeline**. Press **Show it in the preview first** if you want to check the clips before that.
+
+The rest is the same as with a raw video: captions, music, sounds, animations, layers and feedback.
+
+### Add clips from the internet to your raw video
+
+Add your raw video and transcript, then press **Find clips for my video** in **Clips**. The panel picks the sentences that name something to show and puts a clip over them while you talk. **How many** sets how often.
+
+### Check and change the clips
+
+![Clips](docs/clips.png)
+
+Every clip is in the list under **The clips**, with the words it belongs to, who made it and its licence. Press **Another clip** for the next one that was found, type other words and press **Search**, or press **Use my file**.
+
+The panel chooses by words. It cannot see whether a clip fits, so look through the list before you post.
+
+### Get better clips with a free key
+
+Wikimedia Commons and Dareful work without an account, but they have few clips of everyday life. Where they have none, the panel uses a photo that moves slowly. Pexels and Pixabay have far more:
+
+1. Press **Get a free Pexels key** or **Get a free Pixabay key** at the bottom of **Clips**, and sign up on their page.
+2. Copy the key they show you and paste it in the field next to the button.
+
+The key stays on your PC and goes only to its own site. Never share it.
+
+- Videezy does not allow programs to download its clips, and Videvo has closed. You can still download from Videezy yourself and press **Use my file**.
+- The panel leaves out news, politics, violence and television on the open sites as well as it can, by their titles.
+- `Clip credits.txt` in the reel's folder lists every clip. Dareful and some Wikimedia clips need a credit where you post, and the file has the line to copy. Read the site's licence before you use a clip in an advertisement, above all when it shows a person or a brand.
 
 ### Use the colours of your logo
 
@@ -563,6 +600,8 @@ The fonts are open source (SIL OFL or Apache 2.0), with each licence in `fonts/`
 
 The installer downloads these, and they are not part of this repository: [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) (GPL-3.0) and [U-2-Net](https://github.com/xuebinqin/U-2-Net) (Apache 2.0, from the [rembg](https://github.com/danielgatis/rembg) project) find the person, and [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3.0) reads the script, and [Earshot](https://github.com/Leonxlnx/earshot) (MIT) makes sounds.
 
+The voices are read by [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0), downloaded the first time you use one. The [voices](https://huggingface.co/rhasspy/piper-voices) are Kristin and John (public domain) and the Nepali Chitwan voice (CC0). Clips from the internet keep the licence of their own site.
+
 ## For developers
 
 ```
@@ -570,6 +609,7 @@ node test/check.js                                    # logic, data and host scr
 node test/shapes-check.js                             # every shape look and cutout, built in a stand-in for After Effects
 node test/reference-check.js                          # reference styles and Picture graphics, on drawn videos and both stand-ins
 node test/tools-check.js                              # the Toolbox, in stand-ins for both apps
+node test/stock-check.js                              # the Clips tab: search words, scenes and the answers of each site
 node test/taste-check.js                              # the Feedback tab: notes it has never seen, and what it learns from a few reels
 npx electron test/transitions-check.js                # every transition, drawn
 npx electron test/reel-check.js                       # every kind of moment and animation in all Reel Editor styles and mixes; PART=0/3, 1/3 and 2/3 share it out

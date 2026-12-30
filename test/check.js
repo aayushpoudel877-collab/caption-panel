@@ -387,4 +387,4 @@ for (const make of [premiere, afterEffects]) {
 }
 require('./tools-check.js'); require('./shapes-check.js'); require('./taste-check.js');
 fs.unlinkSync(tmp);
-Promise.all(finish).then(() => console.log('All checks passed:', S.PRESETS.length, 'styles,', Object.keys(S.FONTS).length, 'fonts,', TRANSITIONS.length, 'transitions,', EFFECTS.length + Pi.length, 'effects,', require('../text-moves.js').LIST.length, 'text moves,', G.LOOKS.length, 'grades,', Au.TEMPLATES.length, 'templates,', sounds.length, 'sounds,', Gx.LIST.length, 'graphics,', Ca.TEMPLATES.length, 'carousels')).catch(e => { console.error(e); process.exit(1); });
+Promise.all(finish).then(() => require('./stock-check.js')).then(() => console.log('All checks passed:', S.PRESETS.length, 'styles,', Object.keys(S.FONTS).length, 'fonts,', TRANSITIONS.length, 'transitions,', EFFECTS.length + Pi.length, 'effects,', require('../text-moves.js').LIST.length, 'text moves,', G.LOOKS.length, 'grades,', Au.TEMPLATES.length, 'templates,', sounds.length, 'sounds,', Gx.LIST.length, 'graphics,', Ca.TEMPLATES.length, 'carousels')).catch(e => { console.error(e); process.exit(1); });

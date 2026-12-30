@@ -51,6 +51,7 @@ async function readTimeline() {
 let job = null, stopped = false;
 // What ffmpeg says, in plain words when a file is the reason
 function blame(err) {
+  if (/\b429\b/.test(err)) return 'The site gets too many requests right now. Wait some minutes.';
   const m = /Error opening input file (.+)\.\s*$/m.exec(err) || /^(.+): (?:No such file or directory|Invalid data found when processing input)\s*$/m.exec(err);
   return m ? `"${path.basename(m[1])}" ${/No such file/.test(err) ? 'was not found. It may have been moved, renamed or deleted.' : 'cannot be read. It may be damaged.'}` : err.trim().split('\n').slice(-3).join(' ');
 }
